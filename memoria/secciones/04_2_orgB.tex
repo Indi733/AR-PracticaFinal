@@ -63,13 +63,13 @@ No se ha configurado ningún \emph{router ID} ni ninguna interfaz \emph{loopback
 Realice un traceroute entre R B4 y el H B2. Justifica el camino que siguen los paquetes.
 \end{enunciado}
 
-Como se ve en la \fig{c1_rb4_traceroute_hb2}, los paquetes que salen de RB4 hacia HB2 (173.81.16.2) pasan primero por RB3 (173.81.16.65), después por RB2 (173.81.17.9) y finalmente llegan a HB2. El camino es, por tanto, RB4 $\rightarrow$ RB3 $\rightarrow$ RB2 $\rightarrow$ HB2.
+Como podemos ver en la \fig{c1_rb4_traceroute_hb2}, los paquetes que salen de RB4 hacia HB2 (173.81.16.2) pasan primero por RB3 (173.81.16.65), luego por RB2 (173.81.17.9) y finalmente llegan a HB2, así que el camino es RB4 $\rightarrow$ RB3 $\rightarrow$ RB2 $\rightarrow$ HB2.
 
 \sal{orgB}{c1_rb4_traceroute_hb2}{\texttt{traceroute} de RB4 a HB2}
 
-El camino se explica por la estructura de áreas de OSPF. RB4 solo está en el área 2, y HB2 está en la LAN B2, que pertenece al área 1. En OSPF, el tráfico entre dos áreas tiene que pasar siempre por el área 0 (\emph{backbone}). RB3 es el ABR que une el área 2 con el área 0, y RB2 el que une el área 0 con el área 1, así que el tráfico tiene que atravesar los dos.
+Esto tiene sentido por cómo funcionan las áreas en OSPF. RB4 solo está en el área 2 y HB2 está en la LAN B2, que es del área 1, y para ir de un área a otra hay que pasar siempre por el área 0. RB3 es el ABR que une el área 2 con la 0 y RB2 el que une la 0 con la 1, así que el tráfico tiene que pasar por los dos.
 
-Entre RB3 y RB2 hay dos caminos: el enlace directo P2P B2-3 o el rodeo por RB1. Todos los enlaces del área 0 son serie con el mismo coste (64), así que el enlace directo (64) es más barato que pasar por RB1 (64 + 64 = 128). El coste total desde RB4 hasta la LAN B2 es 1 (LAN B3) + 64 (enlace RB3--RB2) + 1 (LAN B2) = 66, que es el coste de la ruta 173.81.16.0/26 en la tabla de RB4 (\fig{c6_rb4_tabla_rutas}). Por el rodeo de RB1 costaría 130.
+Entre RB3 y RB2 hay dos caminos posibles: el enlace directo o dar la vuelta por RB1. Todos los enlaces del área 0 son serie e iguales, así que el directo, que es un solo enlace, es más barato que pasar por RB1, que son dos. Como OSPF elige siempre el camino de menor coste, va por el directo.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 2: caída del enlace entre RB3 y RB2}\label{sec:b2}
@@ -78,19 +78,17 @@ Entre RB3 y RB2 hay dos caminos: el enlace directo P2P B2-3 o el rodeo por RB1. 
 Deshabilite ahora la interfaz del router R B3 que conecta con el R B2. Espere a que la red converja de nuevo. A continuación, realiza el traceroute de nuevo entre R B4 y H B2 y justifica el camino que ahora siguen los paquetes. Cuando termine este ejercicio, vuelva a activar la interfaz desactivada.
 \end{enunciado}
 
-La interfaz de RB3 que conecta con RB2 es la Serial3/0 (173.81.17.10). Al desactivarla con \cmd{shutdown} (\fig{c2_rb3_shutdown_s30}), RB3 pierde a RB2 como vecino, como indica el mensaje \texttt{FULL to DOWN}. OSPF lo detecta al instante, sin esperar al intervalo \emph{Dead} de 40 segundos, porque la interfaz deja de estar activa. Entre los vecinos OSPF de RB3 (\fig{c2_rb3_vecinos}) solo quedan cuatro, y RB2 ya no aparece.
+La interfaz de RB3 que conecta con RB2 es la Serial3/0 (173.81.17.10). Se desactiva con \texttt{shutdown} (\fig{c2_rb3_shutdown_s30}) y en los mensajes se ve que RB3 pierde a RB2 como vecino (mensaje \texttt{FULL to DOWN}). De hecho, en los vecinos OSPF de RB3 (\fig{c2_rb3_vecinos}) ya solo aparecen 4 y RB2 no está.
 
 \sal{orgB}{c2_rb3_shutdown_s30}{Desactivación de la interfaz Serial3/0 de RB3}
 
 \sal{orgB}{c2_rb3_vecinos}{Vecinos OSPF de RB3 tras desactivar Serial3/0}
 
-RB3 y RB2 anuncian entonces sus nuevos LSA de router sin ese enlace, y todos los routers recalculan el árbol de caminos más cortos. Una vez convergida la red, el \cmd{traceroute} (\fig{c2_rb4_traceroute_hb2}) muestra cuatro saltos: RB3 (173.81.16.65), RB1 (173.81.17.5), RB2 (173.81.17.2) y HB2. El camino es ahora RB4 $\rightarrow$ RB3 $\rightarrow$ RB1 $\rightarrow$ RB2 $\rightarrow$ HB2.
+Una vez converge la red y se repite el traceroute (\fig{c2_rb4_traceroute_hb2}), ahora salen cuatro saltos: RB3 (173.81.16.65), RB1 (173.81.17.5), RB2 (173.81.17.2) y HB2. Así que el camino es RB4 $\rightarrow$ RB3 $\rightarrow$ RB1 $\rightarrow$ RB2 $\rightarrow$ HB2. El tráfico sigue pasando por el área 0 para ir de RB3 a RB2, pero como ya no hay enlace directo, la única opción que queda es dar la vuelta por RB1.
 
 \sal{orgB}{c2_rb4_traceroute_hb2}{\texttt{traceroute} de RB4 a HB2 tras la caída del enlace RB3--RB2}
 
-El tráfico sigue pasando por el área 0 para ir de RB3 a RB2, pero, sin el enlace directo, la única opción es el rodeo por RB1, con un coste total de 1 + 64 + 64 + 1 = 130. OSPF ha encontrado el nuevo camino por sí solo, sin intervención del administrador.
-
-Al reactivar la interfaz con \cmd{no shutdown} (\fig{c2_rb3_no_shutdown_s30_bis}), la adyacencia con RB2 vuelve al estado \texttt{FULL} y RB2 vuelve a aparecer entre los vecinos de RB3, así que el camino vuelve a ser el directo.
+Con esto se ve que OSPF se recupera solo cuando cae un enlace y encuentra otro camino sin que haya que tocar nada. Al reactivar la interfaz con \texttt{no shutdown} (\fig{c2_rb3_no_shutdown_s30_bis}) vemos que la adyacencia con RB2 vuelve a \texttt{FULL} y que RB2 vuelve a aparecer entre los vecinos de RB3, así que el camino vuelve a ser el directo.
 
 \sal{orgB}{c2_rb3_no_shutdown_s30_bis}{Reactivación de la interfaz Serial3/0 de RB3}
 
@@ -101,21 +99,19 @@ Al reactivar la interfaz con \cmd{no shutdown} (\fig{c2_rb3_no_shutdown_s30_bis}
 Realice la configuración necesaria para que R B4 y R B3 se conviertan en Designated Router (DR) y Backup Designated Router (BDR), respectivamente, de la LAN B3. Muestre que efectivamente se ha realizado el cambio.
 \end{enunciado}
 
-En las redes multiacceso, como la LAN B3, OSPF elige un \emph{Designated Router} (DR) y un \emph{Backup Designated Router} (BDR). El resto de routers de la red solo forma adyacencia completa con ellos, lo que reduce el número de adyacencias y de LSA que se intercambian. El DR es además el que genera el LSA de red (tipo 2) de esa LAN. La elección se hace por la prioridad de la interfaz (de 0 a 255, con valor 1 por defecto; un router con prioridad 0 no puede ser DR ni BDR) y, en caso de empate, gana el \emph{router ID} más alto.
-
-Inicialmente, las dos interfaces tenían prioridad 1, así que ganaba RB3, cuyo \emph{router ID} (173.81.17.10) es mayor que el de RB4 (173.81.16.97). La \fig{c3_rb3_interfaz_antes} lo confirma: RB3 aparece como \texttt{State DR, Priority 1} y RB4 es el BDR.
+En la LAN B3, OSPF elige un DR y un BDR. Para elegirlos se mira la prioridad de la interfaz (por defecto 1), y si hay empate gana el router ID más alto. Al principio los dos routers tenían prioridad 1, así que ganaba RB3, que tiene un router ID mayor (173.81.17.10) que RB4 (173.81.16.97). Se ve en la \fig{c3_rb3_interfaz_antes}, donde RB3 aparece como \texttt{State DR, Priority 1}.
 
 \sal{orgB}{c3_rb3_interfaz_antes}{Estado OSPF de la interfaz Fa0/0 de RB3 antes del cambio}
 
-Para invertir los papeles se cambia la prioridad de las interfaces de la LAN B3 con \cmd{ip ospf priority} (\fig{c3_prioridades}): 100 en la Fa0/0 de RB4 y 50 en la Fa0/0 de RB3. RB4, con mayor prioridad, debe ser el DR y RB3, el BDR. Se mantiene a RB3 con una prioridad distinta de 0 para que pueda ser BDR.
+Para cambiarlo, con \texttt{ip ospf priority} se ha puesto prioridad 100 a la interfaz de RB4 en la LAN B3 y prioridad 50 a la de RB3 (\fig{c3_prioridades}). Así RB4, con más prioridad, será el DR, y RB3 será el BDR.
 
 \sal{orgB}{c3_prioridades}{Prioridad OSPF de las interfaces Fa0/0 de RB4 y RB3}
 
-Sin embargo, la elección de DR no es expropiativa: si en la red ya hay un DR, se mantiene aunque aparezca un router con mayor prioridad. Para forzar una nueva elección se reinicia la interfaz Fa0/0 de RB3 con \cmd{shutdown} y \cmd{no shutdown} (\fig{c3_rb3_reinicio_fa00}). Al caer RB3, RB4, que era el BDR, pasa a ser el DR. Cuando RB3 vuelve, ya hay un DR en la red, así que queda como BDR.
+Pero si en la red ya hay un DR, se mantiene aunque se cambien las prioridades. Así que para forzar una nueva elección se reinicia la interfaz Fa0/0 de RB3 con \texttt{shutdown} y \texttt{no shutdown} (\fig{c3_rb3_reinicio_fa00}). Al caer RB3, RB4, que era el BDR, pasa a ser el DR, y cuando RB3 vuelve se queda como BDR.
 
 \sal{orgB}{c3_rb3_reinicio_fa00}{Reinicio de la interfaz Fa0/0 de RB3}
 
-En la \fig{c3_rb3_interfaz_despues}, la interfaz de RB3 aparece ahora como \texttt{State BDR, Priority 50}, y el DR es RB4 (\emph{router ID} 173.81.16.97, interfaz 173.81.16.66), como se pedía.
+Si se vuelve a mirar la interfaz de RB3 (\fig{c3_rb3_interfaz_despues}), ahora aparece como \texttt{State BDR, Priority 50} y el DR es RB4 (173.81.16.97).
 
 \sal{orgB}{c3_rb3_interfaz_despues}{Estado OSPF de la interfaz Fa0/0 de RB3 después del cambio}
 
@@ -126,19 +122,19 @@ En la \fig{c3_rb3_interfaz_despues}, la interfaz de RB3 aparece ahora como \text
 Muestre las tablas de rutas de R B6 y comente los aspectos más relevantes.
 \end{enunciado}
 
-RB6 es un router interno del área 3, es decir, todas sus interfaces están en esa área. Su tabla de rutas (\fig{c4_rb6_tabla_rutas}) contiene las 11 subredes de la organización B, que se pueden dividir en tres grupos.
+RB6 es un router interno del área 3, es decir, todas sus interfaces están en ese área. Como se ve en su tabla de rutas (\fig{b_c4_rb6_tabla_rutas}), conoce las 11 subredes de la organización B, y las rutas se pueden dividir en tres grupos.
 
-\sal{orgB}{c4_rb6_tabla_rutas}{Tabla de rutas de RB6}
+\salidacisco{salidas/orgB/c4_rb6_tabla_rutas.txt}{Tabla de rutas de RB6}{fig:b_c4_rb6_tabla_rutas}
 
-\paragraph{Redes conectadas (C).} Son las tres redes en las que RB6 tiene una interfaz: la LAN B6 (173.81.16.160/27), el enlace con RB3 (173.81.16.196/30) y el enlace con RB5 (173.81.16.200/30).
+Primero, las tres redes en las que tiene una interfaz, que aparecen como conectadas (\texttt{C}): la LAN B6 (173.81.16.160/27), el enlace con RB3 (173.81.16.196/30) y el enlace con RB5 (173.81.16.200/30).
 
-\paragraph{Rutas intra-área (O).} Son las otras redes del área 3, que RB6 calcula a partir de los LSA de router del área. El par \cmd{[110/x]} indica la distancia administrativa de OSPF (110) y el coste del camino. Para entender los costes hay que tener en cuenta que un enlace serie cuesta 64 (\fig{c4_rb1_interfaz_s20}) y una interfaz FastEthernet, 1. Así, la LAN B5 (173.81.16.128/27) tiene coste 65 a través de RB5: 64 del enlace serie más 1 de la LAN. El enlace entre RB3 y RB5 (173.81.16.192/30) aparece con dos caminos a la vez, uno por RB3 y otro por RB5, porque los dos cuestan lo mismo (64 + 64 = 128), así que OSPF instala ambos y reparte el tráfico entre ellos.
+Segundo, las otras redes del área 3, que aparecen como \texttt{O}. Para entender sus costes, si se mira el coste de las interfaces con \texttt{show ip ospf interface}, se ve que un enlace serie tiene coste 64 (\fig{c4_rb1_interfaz_s20}) y una interfaz FastEthernet coste 1 (como ya salía en la \fig{c3_rb3_interfaz_antes}), y el coste de una ruta es la suma de los enlaces por los que pasa. Así, la LAN B5 (173.81.16.128/27) tiene coste 65, por RB5: 64 del enlace serie más 1 de la LAN. Y el enlace entre RB3 y RB5 (173.81.16.192/30) aparece con dos caminos a la vez, uno por RB3 y otro por RB5, porque los dos cuestan lo mismo (64 + 64 = 128), así que OSPF usa los dos y reparte el tráfico entre ellos.
 
 \sal{orgB}{c4_rb1_interfaz_s20}{Estado OSPF de la interfaz Serial2/0 de RB1 (coste de un enlace serie)}
 
-\paragraph{Rutas entre áreas (O IA).} Son las redes de las demás áreas, que llegan a RB6 como LSA de resumen (tipo 3) generados por RB3. Todas salen por RB3 (173.81.16.197), porque es el único ABR del área 3 y cualquier tráfico que salga del área tiene que pasar por él. Por ejemplo, la LAN B3 cuesta 65 (64 hasta RB3 más 1) y el enlace entre RB1 y RB2, que es la red más lejana, cuesta 192 (64 + 64 + 64).
+Tercero, las redes de las otras áreas, que aparecen como \texttt{O IA} y salen todas por RB3 (173.81.16.197). Esto es así porque RB3 es el único ABR del área 3, así que cualquier tráfico que salga del área tiene que pasar por él. Por ejemplo, la LAN B3 le cuesta 65 (64 hasta RB3 + 1) y el enlace entre RB1 y RB2, que es lo más lejano, le cuesta 192 (64 + 64 + 64).
 
-Por último, RB6 no tiene ruta por defecto (\texttt{Gateway of last resort is not set}), porque de momento conoce todas las redes de la organización y no hay rutas externas.
+Por último, RB6 no tiene ruta por defecto (\texttt{Gateway of last resort is not set}), porque de momento conoce todas las redes de la organización.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 5: el área 3 como \emph{stub area}}\label{sec:b5}
@@ -147,7 +143,7 @@ Por último, RB6 no tiene ruta por defecto (\texttt{Gateway of last resort is no
 Realice la configuración necesaria para que el área 3 sea una stub area. Analizando las tablas de rutas que considere relevantes, ¿qué diferencias observa con respecto a la configuración anterior? ¿Por qué?
 \end{enunciado}
 
-Para que el área 3 sea \emph{stub} hay que ejecutar \cmd{area 3 stub}, dentro de \cmd{router ospf 1}, en todos los routers del área: RB3, RB5 y RB6 (\fig{c5_rb3_area3_stub}, \fig{c5_rb5_area3_stub} y \fig{c5_rb6_area3_stub}). Al aplicarlo, las adyacencias del área caen (\texttt{Adjacency forced to reset}) y no se recuperan hasta que el router del otro extremo también tiene el área configurada como \emph{stub}. Esto se debe a que el carácter \emph{stub} del área viaja en un indicador de los paquetes \emph{Hello}, y dos routers solo forman adyacencia si ese indicador coincide.
+Para que el área 3 sea stub hay que poner \texttt{area 3 stub} en todos los routers del área, que son RB3, RB5 y RB6 (\fig{c5_rb3_area3_stub}, \fig{c5_rb5_area3_stub} y \fig{c5_rb6_area3_stub}). Al aplicarlo vemos que las adyacencias se caen (\texttt{Adjacency forced to reset}) y no vuelven hasta que los tres routers lo tienen configurado, porque todos los routers del área tienen que estar de acuerdo en que es stub.
 
 \sal{orgB}{c5_rb3_area3_stub}{Configuración del área 3 como \emph{stub} en RB3}
 
@@ -155,13 +151,11 @@ Para que el área 3 sea \emph{stub} hay que ejecutar \cmd{area 3 stub}, dentro d
 
 \sal{orgB}{c5_rb6_area3_stub}{Configuración del área 3 como \emph{stub} en RB6}
 
-En un área \emph{stub}, el ABR no deja entrar los LSA de tipo 4 y 5, es decir, la información sobre rutas externas al sistema autónomo y sobre los ASBR que las anuncian. A cambio, inyecta en el área una ruta por defecto que apunta hacia él.
-
-Si se compara la tabla de RB6 actual (\fig{c5_rb6_tabla_rutas}) con la de la cuestión anterior (\fig{c4_rb6_tabla_rutas}), aparece una ruta nueva, \texttt{O*IA 0.0.0.0/0} por RB3, con coste 65 (64 del enlace con RB3 más el coste 1 con el que el ABR anuncia la ruta por defecto). Por eso \texttt{Gateway of last resort} pasa de \texttt{not set} a 173.81.16.197.
+En un área stub el ABR filtra los LSA de tipo 4 y 5, es decir, lo relacionado con rutas externas al sistema autónomo, y a cambio mete una ruta por defecto hacia él. Si se compara la tabla de RB6 de ahora (\fig{c5_rb6_tabla_rutas}) con la de la cuestión anterior, aparece una ruta nueva, \texttt{O*IA 0.0.0.0/0} por RB3, que es esa ruta por defecto, con coste 65. Por eso también \texttt{Gateway of last resort} pasa de \texttt{not set} a 173.81.16.197.
 
 \sal{orgB}{c5_rb6_tabla_rutas}{Tabla de rutas de RB6 con el área 3 como \emph{stub}}
 
-El resto de la tabla no cambia: siguen las mismas 11 subredes. Es lo esperado, porque un área \emph{stub} solo filtra los LSA de tipo 4 y 5 y deja pasar las rutas entre áreas (tipo 3), y todavía no se ha hecho la redistribución, de modo que en la organización B no hay ninguna ruta externa que filtrar. El área ya es \emph{stub}, pero su efecto principal se verá en la Sección~\ref{sec:interconexion}, cuando RB1 inyecte las rutas de la organización A.
+El resto de la tabla es igual, con las mismas 11 subredes. Esto es normal porque una stub solo filtra los LSA de tipo 4 y 5 y deja pasar las rutas entre áreas (tipo 3), y como todavía no hemos hecho la redistribución, en la organización B no hay ninguna ruta externa que filtrar. Así que el área ya es stub, pero su efecto principal se verá cuando se haga la redistribución en la Sección~\ref{sec:interconexion}.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 6: tabla de rutas de RB4 y camino óptimo a RB5}\label{sec:b6}
@@ -170,17 +164,15 @@ El resto de la tabla no cambia: siguen las mismas 11 subredes. Es lo esperado, p
 Muestre las tablas de rutas de R B4 y comente los aspectos más relevantes. ¿Cuál es el camino óptimo para alcanzar R B5?
 \end{enunciado}
 
-RB4 es un router interno del área 2. Su tabla de rutas (\fig{c6_rb4_tabla_rutas}) también contiene las 11 subredes de la organización. Solo tiene dos redes conectadas (C), la LAN B3 y la LAN B4, que son las únicas del área 2, así que no tiene ninguna ruta intra-área (O). Todas las demás son rutas entre áreas (O IA) y salen por RB3 (173.81.16.65), el único ABR del área 2. Tampoco tiene ruta por defecto: el área 3 es \emph{stub}, pero eso solo afecta a los routers del área 3.
+RB4 es un router interno del área 2. En su tabla de rutas (\fig{c6_rb4_tabla_rutas}) se ve que también conoce las 11 subredes de la organización. Solo tiene dos redes conectadas (\texttt{C}), la LAN B3 y la LAN B4, que son las únicas redes del área 2, así que no hay ninguna ruta \texttt{O} intra-área. Todas las demás son \texttt{O IA} y salen por RB3 (173.81.16.65), que es el único ABR del área 2. Tampoco tiene ruta por defecto, porque aunque el área 3 es stub, eso solo afecta a los routers del área 3.
 
 \sal{orgB}{c6_rb4_tabla_rutas}{Tabla de rutas de RB4}
 
-Los costes son coherentes con la topología. Las redes que están a un enlace serie de RB3 cuestan 65 (1 de la LAN B3 más 64), las LAN que hay al otro lado de esos enlaces cuestan 66, y las redes que requieren dos enlaces serie cuestan 129, como el enlace entre RB5 y RB6 o el de RB1 y RB2.
+Los costes cuadran con la topología: las redes que están a un enlace serie de RB3 cuestan 65 (1 de la LAN B3 + 64) y las que necesitan dos enlaces serie cuestan 129.
 
-Para ver el camino óptimo hasta RB5 se ha hecho un \cmd{traceroute} a su dirección de la LAN B5, 173.81.16.129 (\fig{c6_rb4_traceroute_rb5}). Aparecen dos saltos: RB3 (173.81.16.65) y RB5, que responde con la dirección de su interfaz del enlace con RB3 (173.81.16.194).
+El traceroute desde RB4 a la IP de RB5 en la LAN B5, 173.81.16.129 (\fig{c6_rb4_traceroute_rb5}), tiene dos saltos: RB3 (173.81.16.65) y RB5, que responde con la IP de su interfaz del enlace con RB3 (173.81.16.194). Así que el camino óptimo es RB4 $\rightarrow$ RB3 $\rightarrow$ RB5, usando el enlace directo entre RB3 y RB5, con coste 1 + 64 + 1 = 66. Dar la vuelta por RB6 costaría 1 + 64 + 64 + 1 = 130.
 
 \sal{orgB}{c6_rb4_traceroute_rb5}{\texttt{traceroute} de RB4 a RB5}
-
-El camino óptimo es, por tanto, RB4 $\rightarrow$ RB3 $\rightarrow$ RB5, por el enlace directo P2P B3-5, con un coste de 1 + 64 + 1 = 66 hasta la LAN B5 (es el coste de la ruta 173.81.16.128/27 en la tabla). El rodeo por RB6 costaría 1 + 64 + 64 + 1 = 130.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 7: el área 2 como \emph{totally stub area}}\label{sec:b7}
@@ -189,19 +181,17 @@ El camino óptimo es, por tanto, RB4 $\rightarrow$ RB3 $\rightarrow$ RB5, por el
 Realice la configuración necesaria para que el área 2 sea una totally stub area. Analizando las tablas de rutas que considere relevantes, demuestre que se trata de una totally stub área. ¿Qué diferencias observa con respecto a la configuración anterior? ¿Por qué?
 \end{enunciado}
 
-Para que el área 2 sea \emph{totally stub}, en el ABR (RB3) se ejecuta \cmd{area 2 stub no-summary} (\fig{c7_rb3_area2_nosummary}) y en el router interno (RB4) basta con \cmd{area 2 stub} (\fig{c7_rb4_area2_stub}). La opción \cmd{no-summary} solo tiene efecto en el ABR, que es quien genera los LSA de resumen, y le indica que tampoco inyecte en el área las rutas de las otras áreas. Igual que en la Cuestión~5, la adyacencia entre RB3 y RB4 se reinicia hasta que los dos routers coinciden en el tipo de área.
+Para que el área 2 sea totally stub, en el ABR (RB3) hay que poner \texttt{area 2 stub no-summary} (\fig{c7_rb3_area2_nosummary}), y en el router interno (RB4) basta con \texttt{area 2 stub} (\fig{c7_rb4_area2_stub}). La opción \texttt{no-summary} hace que el ABR tampoco meta en el área las rutas de las otras áreas, y solo se pone en RB3 porque es el que manda esos resúmenes. Igual que en la cuestión 5, la adyacencia entre RB3 y RB4 se reinicia hasta que los dos coinciden.
 
 \sal{orgB}{c7_rb3_area2_nosummary}{Configuración del área 2 como \emph{totally stub} en RB3}
 
 \sal{orgB}{c7_rb4_area2_stub}{Configuración del área 2 como \emph{stub} en RB4}
 
-En un área \emph{totally stub}, el ABR filtra los LSA de tipo 3, 4 y 5: además de las rutas externas, tampoco entran los resúmenes de las otras áreas. Lo único que inyecta es un LSA de tipo 3 con la ruta por defecto.
-
-La comparación de la tabla de RB4 actual (\fig{c7_rb4_tabla_rutas}) con la de la cuestión anterior (\fig{c6_rb4_tabla_rutas}) muestra una gran diferencia: antes tenía 11 subredes y ahora solo tiene sus dos redes conectadas y una ruta por defecto, \texttt{O*IA 0.0.0.0/0} por RB3, con coste 2 (1 de la LAN B3 más el coste 1 de la ruta por defecto). Han desaparecido todas las rutas O IA.
+En un área totally stub el ABR filtra los LSA de tipo 3, 4 y 5, así que además de las rutas externas tampoco entran los resúmenes de las otras áreas, y solo se inyecta un LSA de tipo 3 con la ruta por defecto. Si se compara la tabla de RB4 de ahora (\fig{c7_rb4_tabla_rutas}) con la de la cuestión anterior, la diferencia es enorme: antes tenía 11 subredes y ahora solo tiene sus 2 redes conectadas y una ruta por defecto, \texttt{O*IA 0.0.0.0/0} por RB3, con coste 2. Han desaparecido todas las rutas \texttt{O IA}.
 
 \sal{orgB}{c7_rb4_tabla_rutas}{Tabla de rutas de RB4 con el área 2 como \emph{totally stub}}
 
-Esto demuestra que el área es \emph{totally stub} y no una \emph{stub} normal: en una \emph{stub}, como el área 3 (\fig{c5_rb6_tabla_rutas}), siguen apareciendo todas las rutas O IA además de la ruta por defecto. La conectividad no se pierde: RB4 ya no conoce las redes de fuera del área, pero envía todo ese tráfico a RB3 por la ruta por defecto, y RB3, que conoce toda la red, lo lleva hasta su destino. Tiene sentido hacerlo en el área 2 porque tiene una única salida, RB3: RB4 no necesita conocer las demás redes si de todas formas va a enviarlas siempre a RB3, y así su tabla de rutas y su base de datos de LSA son mucho más pequeñas.
+Esto es lo que demuestra que es totally stub y no una stub normal, porque en una stub, como el área 3, seguirían apareciendo todas las \texttt{O IA} además de la ruta por defecto. Y la conectividad no se pierde: RB4 ya no conoce las redes de fuera, pero manda todo a RB3 por la ruta por defecto y RB3, que sí conoce toda la red, lo lleva hasta el destino. Como el área 2 solo tiene una salida, RB3, a RB4 le basta con esa ruta por defecto.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 8: camino entre RB4 y HB5 a través de RB6}\label{sec:b8}
@@ -210,24 +200,17 @@ Esto demuestra que el área es \emph{totally stub} y no una \emph{stub} normal: 
 Realice la configuración necesaria (sin desactivar las interfaces) para que el camino óptimo bidireccional entre R B4 y H B5 pase a través de R B6. Muestre que efectivamente se ha realizado el cambio.
 \end{enunciado}
 
-Como se vio en la Cuestión~6, el camino de RB4 hacia la LAN B5 usa el enlace directo entre RB3 y RB5. Lo mismo ocurre en sentido contrario: el \cmd{tracert} desde HB5 hasta RB4 (173.81.16.66) pasa por RB5 y RB3, sin pasar por RB6 (\fig{c8_hb5_tracert_rb4_antes}).
+Como vimos en la cuestión 6, el camino de RB4 hacia la LAN B5 usa el enlace directo entre RB3 y RB5. Y lo mismo pasa en la vuelta: el tracert desde HB5 hasta RB4 (173.81.16.66) pasa por RB5 y RB3, sin pasar por RB6 (\fig{c8_hb5_tracert_rb4_antes}).
 
 \sal{orgB}{c8_hb5_tracert_rb4_antes}{\texttt{tracert} de HB5 a RB4 antes del cambio de costes}
 
-Como OSPF elige siempre el camino de menor coste, la solución es encarecer el enlace directo con \cmd{ip ospf cost}, que fija directamente el coste OSPF de una interfaz (de 1 a 65535) en lugar de calcularlo a partir del ancho de banda. También se podría haber cambiado el ancho de banda con \cmd{bandwidth}, pero ese valor lo usan también otros mecanismos del router, así que es más limpio modificar solo el coste.
-
-Desde RB3, el camino alternativo por RB6 cuesta 64 + 64 = 128 hasta RB5, así que basta con que el enlace directo cueste más de 128 (con 128 exactos habría dos caminos de igual coste y el tráfico se repartiría entre ambos). Se ha elegido un coste de 200. Como el coste se asocia a la interfaz de salida, hay que cambiarlo en los dos extremos del enlace para que el cambio afecte a los dos sentidos:
-
-\begin{itemize}
-  \item En la Serial7/0 de RB3, que es la interfaz por la que sale el tráfico de ida, hacia HB5 (\fig{c8_rb3_coste_s70}).
-  \item En la Serial2/0 de RB5, que es la interfaz por la que sale el tráfico de vuelta, hacia RB4 (\fig{c8_rb5_coste_s20}).
-\end{itemize}
+OSPF siempre elige el camino de menor coste, así que la idea es hacer más caro el enlace directo con \texttt{ip ospf cost}. El camino alternativo por RB6 cuesta 64 + 64 = 128, así que basta con que el enlace directo cueste más de 128; se ha puesto 200. El coste es de cada interfaz de salida, así que hay que cambiarlo en los dos extremos del enlace para que el cambio sea bidireccional: en la Serial7/0 de RB3, que es por donde sale la ida (\fig{c8_rb3_coste_s70}), y en la Serial2/0 de RB5, que es por donde sale la vuelta (\fig{c8_rb5_coste_s20}).
 
 \sal{orgB}{c8_rb3_coste_s70}{Coste OSPF de la interfaz Serial7/0 de RB3}
 
 \sal{orgB}{c8_rb5_coste_s20}{Coste OSPF de la interfaz Serial2/0 de RB5}
 
-Tras el cambio, el \cmd{traceroute} de RB4 a HB5 pasa por RB3, RB6 (173.81.16.198) y RB5 antes de llegar a HB5 (\fig{c8_rb4_traceroute_hb5_despues}), y el \cmd{tracert} de HB5 a RB4 pasa por RB5, RB6 (173.81.16.201) y RB3 (\fig{c8_hb5_tracert_rb4_despues}). El camino pasa por RB6 en los dos sentidos sin haber desactivado ninguna interfaz. Desde RB3, llegar a la LAN B5 por RB6 cuesta ahora 64 + 64 + 1 = 129, menos que los 200 + 1 = 201 que costaría el enlace directo; desde RB4 hay que sumar el 1 de la LAN B3, es decir, 130.
+Después del cambio, el traceroute de RB4 a HB5 pasa por RB3, RB6 (173.81.16.198), RB5 y HB5 (\fig{c8_rb4_traceroute_hb5_despues}), y el tracert de HB5 a RB4 pasa por RB5, RB6 (173.81.16.201), RB3 y RB4 (\fig{c8_hb5_tracert_rb4_despues}). Así que el camino pasa por RB6 en los dos sentidos, sin haber desactivado ninguna interfaz. Desde RB3, el camino por RB6 cuesta ahora 129 (64 + 64 + 1), menos que los 201 que costaría el enlace directo (200 + 1). Desde RB4 hay que sumar el 1 de la LAN B3, es decir, 130.
 
 \sal{orgB}{c8_rb4_traceroute_hb5_despues}{\texttt{traceroute} de RB4 a HB5 tras el cambio de costes}
 
@@ -240,13 +223,11 @@ Tras el cambio, el \cmd{traceroute} de RB4 a HB5 pasa por RB3, RB6 (173.81.16.19
 Configura ahora los routers ABR de cada área para que realicen la agregación de las subredes que se encuentran en su área. Comprueba que se ha realizado esta agregación de redes mostrando la tabla de rutas del R B2 antes y después de aplicar dicha agregación.
 \end{enunciado}
 
-Cuando un ABR anuncia las redes de su área al área 0, envía un LSA de tipo 3 por cada red. Si las redes del área son contiguas, puede enviar uno solo que las englobe a todas, de forma que el resto de routers necesita menos entradas en su tabla de rutas y recibe menos LSA. Además, un cambio en una de las redes agregadas no se propaga fuera del área mientras el agregado siga existiendo. Por eso, al diseñar el direccionamiento de la organización B se reservó a cada área un bloque contiguo (Sección~\ref{sec:dir-b}).
-
-Antes de agregar, RB2 recibe de RB3 todas las redes de las áreas 2 y 3 por separado: 7 rutas O IA, de un total de 11 subredes (\fig{c9_rb2_tabla_rutas_antes}). En esta tabla ya se nota el cambio de costes de la Cuestión~8: la LAN B5 cuesta 193 (64 + 64 + 64 + 1, pasando por RB6) y el enlace P2P B3-5 cuesta 264 (64 + 200).
+Un ABR normalmente anuncia al área 0 cada red de su área por separado (un LSA de tipo 3 por red), pero si las redes son contiguas puede anunciarlas con una sola ruta que las englobe a todas, y así el resto de routers necesita menos entradas en su tabla de rutas. Por eso, al diseñar el direccionamiento de la organización B, a cada área se le dio un rango de direcciones contiguo. Antes de agregar, RB2 recibe de RB3 todas las redes de las áreas 2 y 3 sueltas: 7 rutas \texttt{O IA} y 11 subredes en total (\fig{c9_rb2_tabla_rutas_antes}).
 
 \sal{orgB}{c9_rb2_tabla_rutas_antes}{Tabla de rutas de RB2 antes de la agregación}
 
-Para cada área se busca el prefijo que englobe sus redes sin incluir redes de otras áreas, siguiendo el mismo razonamiento que en la superred de CIDR. La Tabla~\ref{tab:agregacion} muestra el resultado.
+Para cada área se busca la máscara que englobe todas sus redes sin incluir redes que no son del área, como vimos en teoría con el supernetting:
 
 \begin{table}[H]
   \centering
@@ -265,12 +246,12 @@ Para cada área se busca el prefijo que englobe sus redes sin incluir redes de o
   \label{tab:agregacion}
 \end{table}
 
-En el área 3 se ha optado por agregar solo los bloques que coinciden exactamente con sus subredes. El enlace .200/30 no se puede unir a los otros dos enlaces sin pasar a un /28 (de .192 a .207), que incluiría las direcciones .204 a .207, que no pertenecen a ninguna subred, así que se anuncia por separado. Otra opción válida habría sido anunciar el bloque completo reservado al área, 173.81.16.128/25 (Sección~\ref{sec:dir-b}), que no se solapa con ninguna otra área: el área 3 quedaría reducida a una única ruta, a cambio de anunciar también el rango libre de .204 a .255.
+En el área 3 no se puede usar un único /25, porque iría de la .128 a la .255 e incluiría las direcciones de la .204 a la .255, que no son de ninguna red. Así que se agrega solo lo que encaja justo, y el enlace .200 se queda suelto, porque juntarlo con los otros dos metería las direcciones de la .204 a la .207.
 
-La agregación se configura en el ABR de cada área con \cmd{area <área> range <dirección> <máscara>}, dentro de \cmd{router ospf 1}. El ABR de las áreas 2 y 3 es RB3, así que en él se configuran los tres rangos (\fig{c9_rb3_area_range}). El ABR del área 1 es RB2, pero como esa área solo tiene la LAN B2 no hay nada que agregar.
+La agregación se hace en el ABR de cada área con \texttt{area AREA-ID range DIRECCIÓN MÁSCARA}. El ABR de las áreas 2 y 3 es RB3, así que ahí se configuran los tres rangos (\fig{c9_rb3_area_range}). El ABR del área 1 es RB2, pero como esa área solo tiene la LAN B2, no hay nada que agregar.
 
 \sal{orgB}{c9_rb3_area_range}{Configuración de la agregación en RB3}
 
-Después de agregar, en la tabla de RB2 (\fig{c9_rb2_tabla_rutas_despues}) las dos LAN del área 2 se han convertido en una sola ruta, 173.81.16.64/26; las dos LAN del área 3, en 173.81.16.128/26; y los enlaces .192/30 y .196/30, en 173.81.16.192/29. El enlace .200/30 sigue igual. La tabla pasa de 11 a 8 subredes, y las rutas hacia las áreas 2 y 3 pasan de 7 a 4. Todas siguen saliendo por RB3, así que los caminos no cambian: solo se reduce el número de entradas que necesita RB2.
+Después de agregar, en la tabla de RB2 (\fig{c9_rb2_tabla_rutas_despues}) ya aparecen los agregados en lugar de las redes sueltas: 173.81.16.64/26 para el área 2, y 173.81.16.128/26 y 173.81.16.192/29 para el área 3, mientras que el enlace .200 sigue igual. Así que la tabla pasa de 11 a 8 subredes. Todas siguen saliendo por RB3, así que el camino no cambia, solo que RB2 necesita menos entradas.
 
 \sal{orgB}{c9_rb2_tabla_rutas_despues}{Tabla de rutas de RB2 después de la agregación}
