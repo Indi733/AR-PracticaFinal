@@ -1,0 +1,90 @@
+% =====================================================================
+\section{Direccionamiento}\label{sec:direccionamiento}
+% =====================================================================
+
+En las dos organizaciones se ha usado VLSM: cada subred recibe el bloque más pequeño que cubre sus hosts e interfaces de router. En la organización A se busca desperdiciar el mínimo de direcciones y en la B, que las subredes de cada área sean contiguas para poder agregarlas. En cada subred, la primera dirección útil es la del router y las siguientes, las de los hosts.
+
+% ---------------------------------------------------------------------
+\subsection{Organización A}\label{sec:dir-a}
+% ---------------------------------------------------------------------
+
+La organización A dispone de 1024 direcciones (172.81.48.0/22) y necesita tres LAN y nueve enlaces P2P, contando el enlace P2P A-B hacia la organización B.
+
+Siguiendo el orden de mayor a menor:
+
+\begin{itemize}
+  \item \textbf{LAN A1 (400 hosts).} Hace falta un /23 (510 útiles). Es la primera subred y ocupa 172.81.48.0/23.
+  \item \textbf{LAN A5 (110 hosts).} Un /25 ofrece 126 direcciones útiles, suficientes. Empieza en 172.81.50.0/25.
+  \item \textbf{LAN A6 (25 hosts).} Con un /27 tenemos 30 direcciones útiles. Empieza en 172.81.50.128/27.
+  \item \textbf{Enlaces P2P.} Cada enlace tiene solo dos interfaces, por lo que basta con un /30 (2 direcciones útiles, sin ninguna sobrante). Los nueve enlaces ocupan de forma consecutiva de 172.81.50.160 a 172.81.50.195.
+\end{itemize}
+
+% Párrafo y tabla en un mismo bloque, para que queden en la misma página
+\par\noindent\begin{minipage}{\linewidth}
+La Tabla~\ref{tab:dir-a} recoge el plan completo. Se usan 708 de las 1024 direcciones del rango, y queda libre un bloque contiguo (de 172.81.50.196 a 172.81.51.255) para crecer en el futuro. Las direcciones desperdiciadas dentro de las subredes son las mínimas posibles.
+
+\vspace{0.8em}
+{\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllll@{}}
+  \toprule
+  \textbf{Subred} & \textbf{Hosts} & \textbf{Dirección} & \textbf{Máscara} & \textbf{Interfaces} \\
+  \midrule
+  LAN A1   & 400 & 172.81.48.0/23   & 255.255.254.0   & RA1 Fa0/0 .48.1 $\cdot$ HA1 .48.2 \\
+  LAN A5   & 110 & 172.81.50.0/25   & 255.255.255.128 & RA5 Fa0/0 .50.1 $\cdot$ HA5 .50.2 \\
+  LAN A6   & 25  & 172.81.50.128/27 & 255.255.255.224 & RA6 Fa0/0 .129 $\cdot$ HA6 .130 \\
+  \midrule
+  P2P A4-5 & 2 & 172.81.50.160/30 & 255.255.255.252 & RA4 S2/0 .161 $\cdot$ RA5 S2/0 .162 \\
+  P2P A1-4 & 2 & 172.81.50.164/30 & 255.255.255.252 & RA1 S2/0 .165 $\cdot$ RA4 S3/0 .166 \\
+  P2P A3-4 & 2 & 172.81.50.168/30 & 255.255.255.252 & RA3 S2/0 .169 $\cdot$ RA4 S6/0 .170 \\
+  P2P A4-6 & 2 & 172.81.50.172/30 & 255.255.255.252 & RA4 S7/0 .173 $\cdot$ RA6 S2/0 .174 \\
+  P2P A1-3 & 2 & 172.81.50.176/30 & 255.255.255.252 & RA1 S3/0 .177 $\cdot$ RA3 S6/0 .178 \\
+  P2P A1-2 & 2 & 172.81.50.180/30 & 255.255.255.252 & RA1 S6/0 .181 $\cdot$ RA2 S6/0 .182 \\
+  P2P A2-3 & 2 & 172.81.50.184/30 & 255.255.255.252 & RA2 S3/0 .185 $\cdot$ RA3 S3/0 .186 \\
+  P2P A2-6 & 2 & 172.81.50.188/30 & 255.255.255.252 & RA2 S2/0 .189 $\cdot$ RA6 S3/0 .190 \\
+  P2P A-B  & 2 & 172.81.50.192/30 & 255.255.255.252 & RA2 S7/0 .193 $\cdot$ RB1 S6/0 .194 \\
+  \bottomrule
+\end{tabular}
+\captionof{table}{Plan de direccionamiento de la organización A}\label{tab:dir-a}\par}
+\end{minipage}
+
+% ---------------------------------------------------------------------
+\subsection{Organización B}\label{sec:dir-b}
+% ---------------------------------------------------------------------
+
+La organización B dispone de un rango mucho mayor (173.81.16.0/20, 4096 direcciones). El objetivo es que cada área se pueda anunciar al resto de la organización con el menor número de rutas posible. Para conseguirlo, primero se reserva a cada área un bloque contiguo, alineado y del tamaño de una potencia de dos, y después se reparten las subredes del área dentro de su bloque.
+
+Primero se calcula el tamaño de cada subred con el mismo criterio que en la organización A:
+
+\begin{itemize}
+  \item \textbf{LAN B2 (60 hosts):} /26, con 62 direcciones útiles.
+  \item \textbf{LAN B3 (20 hosts), LAN B5 (16 hosts) y LAN B6 (20 hosts):} /27, con 30 útiles.
+  \item \textbf{LAN B4 (30 hosts):} /27, con 30 útiles.
+  \item \textbf{Enlaces P2P:} /30.
+\end{itemize}
+
+Después se agrupan las subredes por áreas y se calcula el bloque de cada una: 173.81.16.0/26 para el área 1, 173.81.16.64/26 para el área 2, 173.81.16.128/25 para el área 3 y 173.81.17.0/28 para los enlaces del área 0. De esta forma conseguimos que los bloques queden alineados. En la Tabla~\ref{tab:dir-b} se puede observar el resultado. Finalmente, queda libre el rango de 173.81.17.16 a 173.81.31.255.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llllll@{}}
+  \toprule
+  \textbf{Área} & \textbf{Subred} & \textbf{Hosts} & \textbf{Dirección} & \textbf{Máscara} & \textbf{Interfaces} \\
+  \midrule
+  1 & LAN B2   & 60 & 173.81.16.0/26   & 255.255.255.192 & RB2 Fa0/0 .1 $\cdot$ HB2 .2 \\
+  \midrule
+  2 & LAN B3   & 20 & 173.81.16.64/27  & 255.255.255.224 & RB3 Fa0/0 .65 $\cdot$ RB4 Fa0/0 .66 \\
+  2 & LAN B4   & 30 & 173.81.16.96/27  & 255.255.255.224 & RB4 Fa1/0 .97 $\cdot$ HB4 .98 \\
+  \midrule
+  3 & LAN B5   & 16 & 173.81.16.128/27 & 255.255.255.224 & RB5 Fa0/0 .129 $\cdot$ HB5 .130 \\
+  3 & LAN B6   & 20 & 173.81.16.160/27 & 255.255.255.224 & RB6 Fa0/0 .161 $\cdot$ HB6 .162 \\
+  3 & P2P B3-5 & 2  & 173.81.16.192/30 & 255.255.255.252 & RB3 S7/0 .193 $\cdot$ RB5 S2/0 .194 \\
+  3 & P2P B3-6 & 2  & 173.81.16.196/30 & 255.255.255.252 & RB3 S6/0 .197 $\cdot$ RB6 S2/0 .198 \\
+  3 & P2P B5-6 & 2  & 173.81.16.200/30 & 255.255.255.252 & RB6 S3/0 .201 $\cdot$ RB5 S3/0 .202 \\
+  \midrule
+  0 & P2P B1-2 & 2  & 173.81.17.0/30   & 255.255.255.252 & RB1 S2/0 .1 $\cdot$ RB2 S2/0 .2 \\
+  0 & P2P B1-3 & 2  & 173.81.17.4/30   & 255.255.255.252 & RB1 S3/0 .5 $\cdot$ RB3 S2/0 .6 \\
+  0 & P2P B2-3 & 2  & 173.81.17.8/30   & 255.255.255.252 & RB2 S3/0 .9 $\cdot$ RB3 S3/0 .10 \\
+  \bottomrule
+\end{tabular}
+\caption{Plan de direccionamiento de la organización B}\label{tab:dir-b}
+\end{table}

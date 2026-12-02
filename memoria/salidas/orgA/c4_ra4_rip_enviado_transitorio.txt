@@ -1,0 +1,27 @@
+RIP: sending  v2 update to 224.0.0.9 via Serial7/0 (172.81.50.173)
+RIP: build update entries
+      172.81.50.0/25 via 0.0.0.0, metric 2, tag 0
+      172.81.50.160/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.168/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.176/30 via 0.0.0.0, metric 2, tag 0
+      172.81.50.184/30 via 0.0.0.0, metric 2, tag 0
+RIP: sending  v2 update to 224.0.0.9 via Serial6/0 (172.81.50.170)
+RIP: build update entries
+      172.81.48.0/23 via 0.0.0.0, metric 4, tag 0
+      172.81.50.0/25 via 0.0.0.0, metric 2, tag 0
+      172.81.50.128/27 via 0.0.0.0, metric 2, tag 0
+      172.81.50.160/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.172/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.180/30 via 0.0.0.0, metric 3, tag 0
+      172.81.50.188/30 via 0.0.0.0, metric 2, tag 0
+RIP: sending  v2 update to 224.0.0.9 via Serial2/0 (172.81.50.161)
+RIP: build update entries
+      172.81.48.0/23 via 0.0.0.0, metric 4, tag 0
+      172.81.50.128/27 via 0.0.0.0, metric 2, tag 0
+      172.81.50.168/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.172/30 via 0.0.0.0, metric 1, tag 0
+      172.81.50.176/30 via 0.0.0.0, metric 2, tag 0
+      172.81.50.180/30 via 0.0.0.0, metric 3, tag 0
+      172.81.50.184/30 via 0.0.0.0, metric 2, tag 0
+      172.81.50.188/30 via 0.0.0.0, metric 2, tag 0
+      172.81.50.192/30 via 0.0.0.0, metric 3, tag 0

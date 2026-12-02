@@ -1,0 +1,15 @@
+Gateway of last resort is 173.81.16.197 to network 0.0.0.0
+
+     173.81.0.0/16 is variably subnetted, 10 subnets, 3 masks
+O IA    173.81.16.0/26 [110/129] via 173.81.16.197, 00:28:27, Serial2/0
+O IA    173.81.16.64/26 [110/66] via 173.81.16.197, 00:13:31, Serial2/0
+O       173.81.16.128/27 [110/65] via 173.81.16.202, 00:28:27, Serial3/0
+C       173.81.16.160/27 is directly connected, FastEthernet0/0
+O       173.81.16.192/30 [110/264] via 173.81.16.202, 00:28:27, Serial3/0
+                         [110/264] via 173.81.16.197, 00:28:27, Serial2/0
+C       173.81.16.196/30 is directly connected, Serial2/0
+C       173.81.16.200/30 is directly connected, Serial3/0
+O IA    173.81.17.0/30 [110/192] via 173.81.16.197, 00:28:27, Serial2/0
+O IA    173.81.17.4/30 [110/128] via 173.81.16.197, 00:28:27, Serial2/0
+O IA    173.81.17.8/30 [110/128] via 173.81.16.197, 00:28:27, Serial2/0
+O*IA 0.0.0.0/0 [110/65] via 173.81.16.197, 00:28:27, Serial2/0

@@ -1,0 +1,13 @@
+RA2#debug ip rip
+RIP protocol debugging is on
+RA2#RIP: received v2 update from 172.81.50.181 on Serial6/0
+      172.81.50.0/25 via 0.0.0.0 in 16 hops
+      172.81.50.128/27 via 0.0.0.0 in 16 hops
+      172.81.50.160/30 via 0.0.0.0 in 16 hops
+      172.81.50.164/30 via 0.0.0.0 in 16 hops
+      172.81.50.168/30 via 0.0.0.0 in 16 hops
+      172.81.50.172/30 via 0.0.0.0 in 16 hops
+RIP: received v2 update from 172.81.50.190 on Serial2/0
+      172.81.50.164/30 via 0.0.0.0 in 16 hops
+RIP: received v2 update from 172.81.50.186 on Serial3/0
+      172.81.50.164/30 via 0.0.0.0 in 16 hops

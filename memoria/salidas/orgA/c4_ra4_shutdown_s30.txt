@@ -1,0 +1,10 @@
+RA4#debug ip rip
+RIP protocol debugging is on
+RA4#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+RA4(config)#interface Serial3/0
+RA4(config-if)#shutdown
+RA4(config-if)#
+%LINK-5-CHANGED: Interface Serial3/0, changed state to administratively down
+
+%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial3/0, changed state to down

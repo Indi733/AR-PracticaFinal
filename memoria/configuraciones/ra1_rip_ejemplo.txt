@@ -1,0 +1,5 @@
+RA1(config)#router rip
+RA1(config-router)#version 2
+RA1(config-router)#network 172.81.0.0
+RA1(config-router)#no auto-summary
+RA1(config-router)#passive-interface FastEthernet0/0

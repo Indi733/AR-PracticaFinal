@@ -1,0 +1,18 @@
+Gateway of last resort is not set
+
+     172.81.0.0/16 is variably subnetted, 12 subnets, 4 masks
+R       172.81.48.0/23 [120/1] via 172.81.50.165, 00:00:10, Serial3/0
+R       172.81.50.0/25 [120/1] via 172.81.50.162, 00:00:02, Serial2/0
+R       172.81.50.128/27 [120/1] via 172.81.50.174, 00:00:29, Serial7/0
+C       172.81.50.160/30 is directly connected, Serial2/0
+C       172.81.50.164/30 is directly connected, Serial3/0
+C       172.81.50.168/30 is directly connected, Serial6/0
+C       172.81.50.172/30 is directly connected, Serial7/0
+R       172.81.50.176/30 [120/1] via 172.81.50.165, 00:00:10, Serial3/0
+                         [120/1] via 172.81.50.169, 00:00:03, Serial6/0
+R       172.81.50.180/30 [120/1] via 172.81.50.165, 00:00:10, Serial3/0
+R       172.81.50.184/30 [120/1] via 172.81.50.169, 00:00:03, Serial6/0
+R       172.81.50.188/30 [120/1] via 172.81.50.174, 00:00:29, Serial7/0
+R       172.81.50.192/30 [120/2] via 172.81.50.174, 00:00:29, Serial7/0
+                         [120/2] via 172.81.50.165, 00:00:10, Serial3/0
+                         [120/2] via 172.81.50.169, 00:00:03, Serial6/0

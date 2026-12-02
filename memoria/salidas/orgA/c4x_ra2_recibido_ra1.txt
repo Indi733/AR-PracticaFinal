@@ -1,0 +1,6 @@
+RIP: received v2 update from 172.81.50.181 on Serial6/0
+      172.81.48.0/23 via 0.0.0.0 in 1 hops
+      172.81.50.0/25 via 0.0.0.0 in 4 hops
+      172.81.50.160/30 via 0.0.0.0 in 3 hops
+      172.81.50.168/30 via 0.0.0.0 in 2 hops
+      172.81.50.176/30 via 0.0.0.0 in 1 hops

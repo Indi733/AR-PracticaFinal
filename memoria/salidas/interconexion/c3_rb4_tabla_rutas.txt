@@ -1,0 +1,6 @@
+Gateway of last resort is 173.81.16.65 to network 0.0.0.0
+
+     173.81.0.0/27 is subnetted, 2 subnets
+C       173.81.16.64 is directly connected, FastEthernet0/0
+C       173.81.16.96 is directly connected, FastEthernet1/0
+O*IA 0.0.0.0/0 [110/2] via 173.81.16.65, 00:27:13, FastEthernet0/0

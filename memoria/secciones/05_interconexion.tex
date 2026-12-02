@@ -1,0 +1,182 @@
+% =====================================================================
+% \seccionorig en vez de \section: empieza a continuación, para aprovechar la página de la Figura 45
+\seccionorig{Interconexión y redistribución de rutas}\label{sec:interconexion}
+% =====================================================================
+
+Una vez respondidas las cuestiones de la Sección~\ref{sec:encaminamiento}, se conectan las dos organizaciones mediante el enlace P2P A-B (Figura~\ref{fig:topo-final}). RB1 es el único router que ejecuta los dos protocolos: OSPF hacia el interior de la organización B y RIP hacia RA2. Su papel es el de router de interconexión, que redistribuye las rutas de cada protocolo en el otro. Al inyectar en OSPF rutas externas al sistema autónomo, RB1 pasa a ser un ASBR.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{topologia-final.png}
+  \caption{Topología final con las dos organizaciones interconectadas}
+  \label{fig:topo-final}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Configuración de la interconexión}\label{sec:conf-redis}
+
+La \fig{conf-rb1} muestra la configuración aplicada en RB1. Se activa RIP en el enlace con RA2 con los mismos parámetros que en la organización A (Sección~\ref{sec:conf-rip}) y se redistribuyen las rutas en los dos sentidos:
+
+\begin{itemize}
+  \item \textbf{De OSPF a RIP}, en \cmd{router rip}: \cmd{redistribute ospf 1 metric 1}. Las rutas que RB1 ha aprendido por el proceso OSPF 1 entran en RIP con métrica 1. Es imprescindible indicar la métrica, porque RIP no puede traducir un coste OSPF a número de saltos y, sin ella, las rutas redistribuidas desde OSPF se anunciarían como inalcanzables.
+  \item \textbf{De RIP a OSPF}, en \cmd{router ospf 1}: \cmd{redistribute rip subnets}. Las rutas de la organización A entran en OSPF como rutas externas, anunciadas por RB1 en LSA de tipo 5, con coste 20 y de tipo E2, que son los valores por defecto. En una ruta E2 el coste es fijo y no se le suma el coste interno hasta el ASBR. La opción \cmd{subnets} es necesaria porque, sin ella, OSPF solo redistribuye redes con clase sin subdividir; como todas las redes de la organización A son subredes de 172.81.0.0/16, no se redistribuiría ninguna.
+\end{itemize}
+
+\config{rb1_redistribucion}{Configuración de la interfaz hacia RA2, de RIP y de la redistribución de rutas en RB1}{fig:conf-rb1}
+
+% ---------------------------------------------------------------------
+\clearpage
+\subsection{Cuestión 1: tablas de rutas de RA2 y RB1}\label{sec:i1}
+
+\begin{enunciado}
+Muestre las tablas de rutas de R A2 y R B1 y coméntelas en detalle.
+\end{enunciado}
+
+\paragraph{Tabla de rutas de RA2.} La tabla de RA2 (\fig{c1_ra2_tabla_rutas}) tiene dos bloques, uno por cada red con clase:
+
+\begin{itemize}
+  \item \textbf{172.81.0.0/16 (organización A).} Las doce subredes de la organización A aparecen igual que antes de la interconexión. Cuatro son conectadas (C): los enlaces con RA1, RA3, RA6 y RB1.
+  \item \textbf{173.81.0.0/16 (organización B).} Ocho rutas RIP, todas con siguiente salto RB1 y con métrica 1. Son las redes tal como las conoce RB1: 173.81.16.0/26 (área 1), 173.81.16.64/26 (área 2), 173.81.16.128/26 (LAN del área 3) y 173.81.16.192/29 (enlaces de RB3 en el área 3). El enlace P2P B5-6 (173.81.16.200/30) llega por separado, porque no está incluido en ningún rango de RB3. También aparecen los tres enlaces del área 0, incluidos los dos que están conectados directamente a RB1 (173.81.17.0/30 y 173.81.17.4/30).
+\end{itemize}
+
+\salopc{interconexion}{c1_ra2_tabla_rutas}{Tabla de rutas de RA2 tras la interconexión}
+
+RA2 no sabe que existe OSPF: para él, RB1 es un vecino RIP más que anuncia esas redes. Todas tienen métrica 1 porque RB1 las inyecta en RIP con ese valor inicial, igual que si estuvieran conectadas a RB1. Dentro de RIP, por tanto, todas las redes de B están a la misma distancia, aunque en OSPF tengan costes muy distintos. A diferencia de algunas redes de la organización A, cada red de B tiene un único siguiente salto, porque el enlace con RB1 es la única entrada a la organización B.
+
+\paragraph{Tabla de rutas de RB1.} La tabla de RB1 (\fig{c1_rb1_tabla_rutas}) tiene tres tipos de rutas:
+
+\begin{itemize}
+  \item \textbf{Conectadas (C):} los enlaces del área 0 con RB2 y con RB3, y el enlace con RA2, de la otra organización.
+  \item \textbf{OSPF (O y O IA):} las redes de la organización B. Las de la propia área 0 aparecen como O y las de las demás áreas, como O IA.
+  \item \textbf{RIP (R):} las once subredes restantes de la organización A, con siguiente salto 172.81.50.193 (RA2).
+\end{itemize}
+
+\salopc{interconexion}{c1_rb1_tabla_rutas}{Tabla de rutas de RB1 tras la interconexión}
+
+La tabla de rutas de RB1 es el único punto en el que se juntan los dos protocolos. Los procesos RIP y OSPF no intercambian información directamente: \cmd{redistribute} toma de la tabla de rutas las rutas aprendidas por un protocolo y las anuncia con el otro.
+
+% ---------------------------------------------------------------------
+\clearpage
+\subsection{Cuestión 2: \texttt{traceroute} de HA5 a HB6}\label{sec:i2}
+
+\begin{enunciado}
+Realice un traceroute del H A5 al H B6. Explica y justifica el camino que se sigue. Indique cómo es posible que el R A3, que utiliza un protocolo de enrutamiento intra-dominio, puede obtener información de otro SA distinto que utiliza un protocolo de enrutamiento intra-dominio diferente.
+\end{enunciado}
+
+La \fig{c2_ha5_tracert_hb6} muestra el resultado de \cmd{tracert 173.81.16.162} desde HA5. El destino se alcanza en ocho saltos, que corresponden a los siguientes dispositivos:
+
+\begin{center}
+\begin{tabular}{cll}
+  \toprule
+  \textbf{Salto} & \textbf{Dirección} & \textbf{Dispositivo e interfaz} \\
+  \midrule
+  1 & 172.81.50.1   & RA5, FastEthernet0/0 \\
+  2 & 172.81.50.161 & RA4, Serial2/0 \\
+  3 & 172.81.50.165 & RA1, Serial2/0 \\
+  4 & 172.81.50.185 & RA2, Serial3/0 \\
+  5 & 172.81.50.194 & RB1, Serial6/0 \\
+  6 & 173.81.17.6   & RB3, Serial2/0 \\
+  7 & 173.81.16.198 & RB6, Serial2/0 \\
+  8 & 173.81.16.162 & HB6 \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+El camino es, por tanto, HA5 $\rightarrow$ RA5 $\rightarrow$ RA4 $\rightarrow$ RA1 $\rightarrow$ RA2 $\rightarrow$ RB1 $\rightarrow$ RB3 $\rightarrow$ RB6 $\rightarrow$ HB6.
+
+Cada router responde con un mensaje ICMP \emph{Time Exceeded}, y la dirección que muestra \cmd{tracert} es la de la interfaz por la que el router envía esa respuesta hacia HA5, que no siempre coincide con la interfaz por la que entró el paquete. Es lo que ocurre en el salto 4: el paquete llega a RA2 desde RA1 por la Serial6/0, porque RA1 solo puede alcanzar las redes de B a través de su enlace directo con RA2, pero RA2 tiene tres caminos de igual métrica hacia la LAN A5 y envía la respuesta por la Serial3/0, hacia RA3. Por eso aparece 172.81.50.185 y no 172.81.50.182. En el resto de saltos ambas interfaces coinciden. El asterisco del salto 8 indica que la primera sonda no recibió respuesta a tiempo, normalmente porque RB6 tenía que resolver antes con ARP la dirección MAC de HB6; las otras dos sondas sí llegaron.
+
+\salopc{interconexion}{c2_ha5_tracert_hb6}{\texttt{tracert} de HA5 a HB6}
+
+El camino se explica por tramos:
+
+\begin{itemize}
+  \item \textbf{Dentro de la organización A (RIP).} HA5 envía el tráfico a su puerta de enlace, RA5, que solo tiene salida hacia RA4. Todas las redes de B entran en la organización A por RA2, y RA4 llega a RA2 por tres caminos de dos saltos (por RA1, RA3 y RA6), igual que en la Cuestión~1 de la Sección~\ref{sec:orgA}. Por eso, en la tabla de RA4 (\fig{c2_ra4_tabla_rutas}) cada red de B tiene tres entradas con métrica 3 (la 1 con la que la anuncia RB1, más un salto hasta RA1, RA3 o RA6 y otro hasta RA4), una por cada vecino. Al empatar en métrica, RA4 instala las tres y, para este destino, el tráfico sale por la Serial3/0 hacia RA1, igual que en la Cuestión~3 de la Sección~\ref{sec:orgA}. Ese camino es tan corto como los otros dos.
+  \item \textbf{Entre organizaciones.} RA2 reenvía el tráfico por la Serial7/0 hacia RB1, porque RB1 le ha anunciado por RIP la red de HB6.
+  \item \textbf{Dentro de la organización B (OSPF).} HB6 está en la LAN B6 (173.81.16.160/27), que RB1 conoce a través del agregado 173.81.16.128/26 que anuncia RB3. RB1 llega a RB3 por su enlace directo (coste 64), y RB3 llega a la LAN B6 por su enlace directo con RB6 (64) más la interfaz FastEthernet de RB6 (1), es decir, 129 en total. Pasar por RB2 sería más caro, porque llegar a RB3 por ese camino ya cuesta 128.
+\end{itemize}
+
+\salopc{interconexion}{c2_ra4_tabla_rutas}{Tabla de rutas de RA4 tras la interconexión}
+
+En el sentido contrario, RB6 está en el área 3, que es \emph{stub}, así que no conoce las redes de la organización A. Envía las respuestas por su ruta por defecto hacia RB3, el ABR, que sí tiene las rutas O E2 hacia la organización A y las reenvía a RB1 por su enlace directo. RB1 las entrega a RA2, y desde ahí RIP las lleva hasta HA5.
+
+\paragraph{Cómo conoce RA3 las redes de la organización B.} RA3 solo ejecuta RIP y no sabe que existe OSPF. Quien traduce entre los dos protocolos es RB1: aprende las rutas de B por OSPF y, con \cmd{redistribute ospf 1 metric 1}, las introduce en su proceso RIP. Desde ese momento se las anuncia a RA2 como si fueran redes propias. RA2 las incorpora a su tabla y las incluye en sus actualizaciones periódicas a RA1, RA3 y RA6, y así llegan a RA3. Para RA3 son rutas RIP normales, con siguiente salto RA2 y métrica 2, y no puede saber que su origen está en OSPF. Esa métrica se comprueba en la tabla de RA4 (\fig{c2_ra4_tabla_rutas}): las rutas hacia B que RA4 recibe de RA3 (siguiente salto 172.81.50.169) tienen métrica 3, es decir, RA3 las anuncia con métrica 2. El tráfico de HA5 no pasa por RA3, pero RA3 conoce igualmente todas las redes de B y las sigue propagando a sus vecinos.
+\IfFileExists{salidas/interconexion/c2_ra3_tabla_rutas.txt}{La \fig{c2_ra3_tabla_rutas} muestra la tabla de RA3.
+
+\sal{interconexion}{c2_ra3_tabla_rutas}{Tabla de rutas de RA3 tras la interconexión}}{}
+
+Esta traducción pierde información, porque el coste de OSPF no se puede expresar en saltos. Por eso RB1 asigna una métrica fija a todas las rutas que inyecta en RIP y, en el sentido contrario, un coste fijo de 20 a todas las que inyecta en OSPF. Esto no causa problemas porque solo hay un punto de interconexión: todas las rutas de una organización entran en la otra por el mismo enlace.
+
+% ---------------------------------------------------------------------
+\subsection{Cuestión 3: el área 2 tras la redistribución}\label{sec:i3}
+
+\begin{enunciado}
+Tras la redistribución consulte las tablas de rutas de los routers del Área 2 para demostrar que se trata de una totally stub área. ¿Qué sucede con la tabla de rutas? ¿Por qué?
+\end{enunciado}
+
+El área 2 la forman RB3, que es el ABR, y RB4. En la tabla de RB4 (\fig{c3_rb4_tabla_rutas}) solo aparecen sus dos redes conectadas (la LAN B3 y la LAN B4) y la ruta por defecto \texttt{O*IA 0.0.0.0/0} hacia RB3 (173.81.16.65), con coste 2. No hay ninguna ruta O IA ni ninguna ruta O E2 de la organización A. La tabla es idéntica a la de antes de la interconexión (\fig{c7_rb4_tabla_rutas}): la redistribución no le afecta en absoluto. RB3, en cambio, tiene la tabla completa (\fig{c3_rb3_tabla_rutas}). Además de las redes de la organización B (las de las áreas 0, 2 y 3 como O o conectadas, y la LAN B2 como O IA), tiene las doce subredes de la organización A como O E2, con coste 20 y siguiente salto RB1 (173.81.17.5). Las recibe porque también pertenece al área 0, donde RB1 inunda sus LSA de tipo 5, pero no las propaga hacia el área 2.
+
+\salopc{interconexion}{c3_rb4_tabla_rutas}{Tabla de rutas de RB4 tras la redistribución}
+
+\salopc{interconexion}{c3_rb3_tabla_rutas}{Tabla de rutas de RB3 tras la redistribución}
+
+Esto se debe a la configuración del área como \emph{totally stub}: \cmd{area 2 stub no-summary} en RB3 y \cmd{area 2 stub} en RB4. Como en cualquier área \emph{stub}, el ABR no deja entrar los LSA de tipo 5 (las rutas externas que genera RB1 al redistribuir) ni los de tipo 4 (los que indican cómo llegar al ASBR). Con \cmd{no-summary} además bloquea los LSA de tipo 3 de las demás áreas e inyecta en su lugar un único LSA de tipo 3 con la ruta por defecto. Por eso en la tabla de RB4 solo quedan las redes locales y la ruta 0.0.0.0/0.
+
+La conectividad no se pierde, porque el área tiene una única salida, RB3: RB4 envía a RB3 todo el tráfico hacia destinos que no conoce, y RB3 tiene la tabla completa. Lo que se gana es que RB4 tiene una tabla de rutas y una base de datos de LSA mínimas, y que los cambios fuera del área, como que la organización A anuncie una red nueva, no le obligan a recalcular nada.
+
+% ---------------------------------------------------------------------
+\subsection{Cuestión 4: el área 3 tras la redistribución}\label{sec:i4}
+
+\begin{enunciado}
+Consulte también las tablas de rutas de los routers del Área 3 y explique por qué se trata de un área stub. ¿Qué ocurriría en el caso de que no fuera stub? ¿Por qué?
+\end{enunciado}
+
+En las tablas de RB5 (\fig{c4_rb5_tabla_rutas}) y RB6 (\fig{c4_rb6_tabla_rutas}) aparecen todas las rutas internas de la organización B y la ruta por defecto, pero ninguna ruta de la organización A:
+
+\begin{itemize}
+  \item \textbf{O:} las redes del propio área 3 que no están conectadas al router, como la LAN del otro router (173.81.16.128/27 en RB6 y 173.81.16.160/27 en RB5).
+  \item \textbf{O IA:} las redes de las áreas 0, 1 y 2, que RB3 anuncia con LSA de tipo 3, incluido el agregado 173.81.16.64/26 del área 2 y los tres enlaces del área 0.
+  \item \textbf{O*IA 0.0.0.0/0:} la ruta por defecto que inyecta RB3. En RB6 apunta directamente a RB3 (173.81.16.197), con coste 65. En RB5 apunta a RB6 (173.81.16.201), con coste 129, porque desde la Cuestión~8 de la Sección~\ref{sec:orgB} el enlace directo RB3-RB5 tiene coste 200 y es más barato llegar a RB3 a través de RB6 (64 + 64 + 1).
+\end{itemize}
+
+Ninguna de las dos tablas tiene rutas O E2, y no ha cambiado nada respecto a antes de la interconexión.
+
+\salopc{interconexion}{c4_rb5_tabla_rutas}{Tabla de rutas de RB5 tras la redistribución}
+
+\salopc{interconexion}{c4_rb6_tabla_rutas}{Tabla de rutas de RB6 tras la redistribución}
+
+Esto demuestra que el área 3 es \emph{stub}: RB3 filtra los LSA de tipo 4 y 5, por lo que las rutas externas no entran en el área, y a cambio inyecta la ruta por defecto. La diferencia con el área 2 es que aquí siguen entrando los LSA de tipo 3, porque en RB3 está configurado \cmd{area 3 stub} sin la opción \cmd{no-summary}; por eso se mantienen las rutas O IA. Como se vio en la Cuestión~5 de la Sección~\ref{sec:orgB}, los tres routers del área (RB3, RB5 y RB6) tienen que tener el área configurada como \emph{stub}, porque el indicador correspondiente de los paquetes \emph{Hello} debe coincidir para que se forme la adyacencia.
+
+\paragraph{Si el área 3 no fuera \emph{stub}.} Para comprobarlo se ha eliminado temporalmente la configuración \cmd{area 3 stub} con \cmd{no area 3 stub} en RB3, RB5 y RB6. La \fig{c4_rb5_tabla_rutas_sin_stub} muestra la tabla de RB5 resultante.
+
+\salopc{interconexion}{c4_rb5_tabla_rutas_sin_stub}{Tabla de rutas de RB5 con el área 3 sin configurar como \emph{stub}}
+
+Ahora RB3 deja pasar al área los LSA de tipo 5 que genera RB1 y genera LSA de tipo 4 que indican cómo llegar a RB1 como ASBR. En la tabla de RB5 aparecen doce rutas O E2 nuevas, una por cada subred de la organización A, incluido el enlace P2P A-B (172.81.50.192/30), que RB1 redistribuye porque está incluido en su comando \cmd{network} de RIP. Todas tienen coste 20, aunque RB5 está a varios saltos de RB1: en las rutas E2 el coste es el que asigna el ASBR y no se le suma el coste interno hasta él. Además, desaparece la ruta por defecto (\texttt{Gateway of last resort is not set}), porque RB3 solo la inyecta en las áreas \emph{stub}. El resto de la tabla, las rutas O y O IA, no cambia. La conectividad sería la misma, pero las tablas de rutas y las bases de datos de LSA serían más grandes, y cualquier cambio en la organización A provocaría la inundación de LSA y un nuevo cálculo del árbol de caminos más cortos también dentro del área 3. Además, conocer esas rutas no aporta nada, porque todo el tráfico hacia la organización A sale igualmente por RB3, la única salida del área.
+
+% ---------------------------------------------------------------------
+\subsection{Cuestión 5: tipos de LSA}\label{sec:i5}
+
+\begin{enunciado}
+Utilizando la herramienta Cisco Packet Tracer capture tráfico OSPF para mostrar al menos cuatro tipos de LSAs diferentes que se intercambian los routers del escenario e indique su propósito.
+\end{enunciado}
+
+Para ver qué LSA se intercambian los routers, se ha capturado el tráfico en el modo de simulación de Packet Tracer con el filtro de OSPF. Los paquetes que interesan son los \emph{LS Update}, que son los que transportan los LSA completos. Se han identificado los siguientes tipos:
+
+\begin{itemize}
+  \item \textbf{Tipo 1 (\emph{Router LSA}).} Lo genera cada router en cada una de sus áreas y solo se inunda dentro de esa área. Describe los enlaces del router y su coste, y es la información con la que cada router construye el grafo del área para calcular los caminos más cortos. En la \fig{c5_lsu_tipo1} se ve en un \emph{LS Update} entre RB5 y RB6, en el área 3.
+  \item \textbf{Tipo 2 (\emph{Network LSA}).} Lo genera el DR de cada red multiacceso y enumera los routers conectados a ella, para que el cálculo de caminos la trate como un nodo más del grafo. En la \fig{c5_lsu_tipo2} se ve el de la LAN B3, en el área 2, generado por RB4, que es el DR desde la Cuestión~3 de la Sección~\ref{sec:orgB}.
+  \item \textbf{Tipo 3 (\emph{Summary LSA}).} Lo generan los ABR para anunciar en un área las redes de otra, una por red o por rango agregado, sin dar detalles de su topología. En la \fig{c5_lsu_tipo3} se ve en un \emph{LS Update} de RB3 hacia el área 0, con los agregados 173.81.16.64/26, 173.81.16.128/26 y 173.81.16.192/29.
+  \item \textbf{Tipo 5 (\emph{AS External LSA}).} Lo genera el ASBR, RB1, para anunciar las redes externas al sistema autónomo, en este caso las de la organización A, con su coste externo (20, de tipo E2). Se inunda por todas las áreas que no son \emph{stub}. En la \fig{c5_lsu_tipo5} se ve en un \emph{LS Update} de RB1 hacia RB2 y RB3.
+\end{itemize}
+
+\capturaopc{interconexion}{c5_lsu_tipo1}{\emph{LS Update} con un LSA de tipo 1 (\emph{Router}) en el área 3}
+
+\capturaopc{interconexion}{c5_lsu_tipo2}{\emph{LS Update} con un LSA de tipo 2 (\emph{Network}) de la LAN B3}
+
+\capturaopc{interconexion}{c5_lsu_tipo3}{\emph{LS Update} con LSA de tipo 3 (\emph{Summary}) enviados por RB3 al área 0}
+
+\capturaopc{interconexion}{c5_lsu_tipo5}{\emph{LS Update} con LSA de tipo 5 (\emph{AS External}) enviados por RB1}
+
+\paragraph{Tipo 4 (\emph{ASBR Summary LSA}).} Lo genera un ABR para indicar, en las áreas que no contienen al ASBR, cómo llegar hasta él, de modo que los routers de esas áreas puedan usar las rutas de tipo 5. RB1 está en el área 0, así que los ABR solo tendrían que enviarlo a las áreas 1, 2 y 3. Con la configuración final no se intercambia ninguno: en el área 1 RB2 no tiene ningún vecino OSPF, porque la LAN B2 es una interfaz pasiva, y las áreas 2 y 3 son \emph{stub}, que filtran los LSA de tipo 4 y 5. Sí aparece con el área 3 sin configurar como \emph{stub} (el experimento de la Cuestión~4): RB3 envía entonces a RB5 y RB6 un LSA de tipo 4 que anuncia a RB1 como ASBR (\fig{c5_lsu_tipo4}).
+
+\capturaopc{interconexion}{c5_lsu_tipo4}{\emph{LS Update} con un LSA de tipo 4 (\emph{ASBR Summary}) con el área 3 sin configurar como \emph{stub}}

@@ -1,0 +1,50 @@
+% =====================================================================
+\section{Introducción}\label{sec:intro}
+% =====================================================================
+
+La práctica final de Arquitectura de Redes consiste en diseñar, configurar e interconectar en Cisco Packet Tracer las redes de dos organizaciones. Primero se diseña con VLSM el direccionamiento de ambas; después se configura RIPv2 en la organización A y OSPF con cuatro áreas en la organización B y se estudia su comportamiento; por último, se conectan las dos organizaciones y se redistribuyen las rutas entre ambos protocolos.
+
+\subsection{Descripción del escenario}\label{sec:escenario}
+
+El rango de direcciones de cada organización depende de los datos del equipo. En el guion se define con la siguiente fórmula:
+
+\begin{itemize}
+  \item Organización A: \cmd{172.YZ.(16*X).0/22}.
+  \item Organización B: \cmd{17X.YZ.16.0/20}.
+\end{itemize}
+
+X es el número del grupo de teoría, Y la última cifra del DNI de Sergio Jiménez León y Z la última cifra del DNI de Juan César García Illán. Nuestros valores y los rangos que resultan de ellos son los siguientes:
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Parámetro} & \textbf{Origen} & \textbf{Valor} \\
+    \midrule
+    X & Grupo de teoría & 3 \\
+    Y & Última cifra del DNI de Sergio Jiménez León & 1 \\
+    Z & Última cifra del DNI de Juan César García Illán & 8 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Datos del equipo para calcular los rangos de direcciones}
+  \label{tab:datos-equipo}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Organización A:} con YZ~=~81 y 16$\cdot$X~=~16$\cdot$3~=~48, el rango es \textbf{172.81.48.0/22}, es decir, de 172.81.48.0 a 172.81.51.255 (1024 direcciones).
+  \item \textbf{Organización B:} con 17X~=~173 e YZ~=~81, el rango es \textbf{173.81.16.0/20}, es decir, de 173.81.16.0 a 173.81.31.255 (4096 direcciones).
+\end{itemize}
+
+% Frase y figuras en un mismo bloque, para que no se separen entre páginas
+\par\noindent\begin{minipage}{\linewidth}
+Las Figuras~\ref{fig:topo-a} y~\ref{fig:topo-b} muestran las topologías de las dos organizaciones, con el número de hosts de cada LAN.
+
+\vspace{0.8em}
+\centering
+\includegraphics[width=0.75\linewidth]{organizacion-a.png}
+\captionof{figure}{Topología de la organización A}\label{fig:topo-a}
+
+\vspace{0.8em}
+\includegraphics[width=0.75\linewidth]{organizacion-b.png}
+\captionof{figure}{Topología de la organización B}\label{fig:topo-b}
+\end{minipage}

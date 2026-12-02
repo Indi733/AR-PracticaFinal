@@ -1,0 +1,17 @@
+! RB1: interfaz hacia RA2 (enlace P2P A-B)
+interface Serial6/0
+ ip address 172.81.50.194 255.255.255.252
+ no shutdown
+!
+! RB1: RIP hacia la organizacion A y redistribucion de OSPF en RIP
+router rip
+ version 2
+ redistribute ospf 1 metric 1
+ network 172.81.0.0
+ no auto-summary
+!
+! RB1: redistribucion de RIP en OSPF
+router ospf 1
+ redistribute rip subnets
+ network 173.81.17.0 0.0.0.3 area 0
+ network 173.81.17.4 0.0.0.3 area 0

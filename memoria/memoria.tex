@@ -1,0 +1,182 @@
+% =====================================================================
+%  Memoria de la práctica final de Arquitectura de Redes (curso 2026/2027)
+%
+%  Compilar desde esta carpeta (memoria/):
+%     python compilar.py
+%  Genera el PDF con el nombre que pide la guía de estilo (empieza por el DNI)
+%  y borra todos los ficheros auxiliares de LaTeX.
+%
+%  Estructura:
+%     memoria.tex            preámbulo, portada e índices (este fichero)
+%     datos_portada.tex      nombres, DNI y correos (no se sube a GitHub)
+%     secciones/*.tex        una sección por fichero
+%     salidas/orgA|orgB/     salidas de Packet Tracer, tal cual
+%     configuraciones/       fragmentos de configuración de los routers
+%     salidas_cisco.tex      formato de las salidas (\salidacisco)
+%
+%  Formato según la guía de estilo de AR: Times New Roman 12, párrafos
+%  justificados, apartados numerados, portada sin cabecera ni número de página,
+%  número de página e identificación del documento y de los autores en la
+%  cabecera, índice de contenidos y bibliografía.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{newtxtext,newtxmath}      % Times New Roman
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs,tabularx,longtable,multirow}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{needspace}
+\usepackage[round,authoryear]{natbib}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\graphicspath{{../img/}{./}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlist[itemize]{label=\raisebox{0.15ex}{\scriptsize$\blacksquare$},leftmargin=1.5em,itemsep=0.2em,topsep=0.2em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.2em,topsep=0.2em}
+\setlist[description]{leftmargin=0pt,itemsep=0.3em}
+% Las listas no se separan de la frase que las introduce ni se parten entre elementos
+\setlist{beginpenalty=10000,midpenalty=10000}
+
+% ---------- Enunciado de cada cuestión: cita sangrada en cursiva ----------
+\newenvironment{enunciado}{\begin{quote}\itshape}{\end{quote}}
+% ---------- Nota en texto normal ----------
+\newenvironment{nota}{\par\noindent\textbf{Nota.} }{\par}
+
+% ---------- Cabecera y pie: identificación del documento y número de página ----------
+\usepackage{fancyhdr}
+
+% ---------- Títulos de sección ----------
+\usepackage{titlesec}
+% Cada sección empieza en una página nueva, y los títulos de subapartado nunca
+% se quedan solos al pie de una página (si no caben con unas líneas de texto, bajan).
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+\let\seccionorig\section
+\let\subseccionorig\subsection
+\let\subsubseccionorig\subsubsection
+\let\parrafoorig\paragraph
+% \espacio{alto}: salta de página solo si queda menos de ese alto. A diferencia de
+% \needspace, no añade ninguna penalización, para no adelantar saltos de página.
+\makeatletter
+\newcommand{\espacio}[1]{\par\begingroup\dimen@=#1\relax
+  \dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\break\fi\fi\endgroup}
+\makeatother
+\renewcommand{\section}{\clearpage\seccionorig}
+\renewcommand{\subsection}{\espacio{8\baselineskip}\subseccionorig}
+\renewcommand{\subsubsection}{\espacio{7\baselineskip}\subsubseccionorig}
+\renewcommand{\paragraph}{\espacio{5\baselineskip}\parrafoorig}
+% Sin líneas sueltas (viudas y huérfanas) al principio o al final de una página
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+% Los párrafos no se parten entre páginas: si no caben enteros, bajan a la siguiente
+\interlinepenalty=10000
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% ---------- Marcador de contenido pendiente ----------
+\newcommand{\pendiente}{\textbf{[PENDIENTE]}}
+
+% ---------- Salidas de Packet Tracer y configuraciones ----------
+\newcommand{\ciscoplacement}{H}
+\input{salidas_cisco}
+% \config{fichero}{pie}{etiqueta}: fragmento de configuración, mismo formato que las salidas
+\newcommand{\config}[3]{\salidacisco{configuraciones/#1.txt}{#2}{#3}}
+% \sal{org}{fichero}{pie}: salida de Packet Tracer con etiqueta fig:fichero
+\newcommand{\sal}[3]{\salidacisco{salidas/#1/#2.txt}{#3}{fig:#2}}
+\newcommand{\fig}[1]{Figura~\ref{fig:#1}}
+% Igual que \sal, pero si el .txt aún no existe pone un aviso en lugar de fallar
+\newcommand{\salopc}[3]{\IfFileExists{salidas/#1/#2.txt}{\sal{#1}{#2}{#3}}%
+  {\begin{figure}[H]\centering\fbox{\parbox{0.9\linewidth}{\centering\pendiente\\
+   Falta guardar \texttt{salidas/#1/\detokenize{#2}.txt}}}\caption{#3}\label{fig:#2}\end{figure}}}
+% Captura de pantalla (PDU de Packet Tracer): salidas/<org>/<nombre>.png
+\newcommand{\capturaopc}[3]{\begin{figure}[H]\centering
+  \IfFileExists{salidas/#1/#2.png}{\includegraphics[width=0.85\linewidth]{salidas/#1/#2.png}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\pendiente\\
+   Falta guardar \texttt{salidas/#1/\detokenize{#2}.png}}}}\caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+
+% ---------- Bibliografía (estilo APA, autor-año) ----------
+\renewcommand{\bibsection}{\section{Referencias bibliográficas}}
+\setlength{\bibsep}{0.5em}
+
+% ---------- Datos de la portada (fichero local, no se sube a GitHub) ----------
+\newcommand{\autor}[3]{{\large\textbf{#1}}\par
+  {\texttt{#2} \textbar\ DNI: #3}\par\vspace{0.6em}}
+\InputIfFileExists{datos_portada}{}{%
+  \newcommand{\asignatura}{Arquitectura de Redes}\newcommand{\titulo}{Práctica final}
+  \newcommand{\curso}{2026/2027}\newcommand{\grupoteoria}{3}\newcommand{\grupo}{\pendiente}
+  \newcommand{\profesor}{\pendiente}\newcommand{\fecha}{\today}
+  \newcommand{\autores}{\pendiente}\newcommand{\autorespie}{}}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\asignatura\ --- \titulo}
+\fancyhead[R]{\small\autorespie}
+\fancyfoot[C]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+\fancypagestyle{plain}{\fancyhf{}%
+  \fancyhead[L]{\small\asignatura\ --- \titulo}\fancyhead[R]{\small\autorespie}%
+  \fancyfoot[C]{\small Página \thepage}}
+
+\hypersetup{pdftitle={Arquitectura de Redes - Práctica final},
+  pdfsubject={Memoria de la práctica final}}
+
+\begin{document}
+\sloppy
+
+% ------------------------- PORTADA -----------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{-1.5cm}
+  \includegraphics[width=4.8cm]{logo_um_hd.jpeg}\par\vspace{0.3cm}
+  {\Large\scshape Facultad de Informática}\par\vspace{0.1cm}
+  {\large Grado en Ingeniería Informática}\par\vspace{0.8cm}
+
+  {\LARGE\bfseries \asignatura}\par\vspace{0.4cm}
+  \rule{\linewidth}{0.8pt}\par\vspace{0.3cm}
+  {\fontsize{26}{30}\selectfont\bfseries \titulo}\par\vspace{0.25cm}
+  {\large Memoria de la práctica: direccionamiento, encaminamiento con RIP y OSPF\\
+   e interconexión de dos organizaciones}\par\vspace{0.3cm}
+  \rule{\linewidth}{0.8pt}\par\vspace{0.8cm}
+
+  {\large\bfseries Realizado por:}\par\vspace{0.3cm}
+  \autores
+  \vspace{0.3cm}
+
+  {\large\bfseries Profesor/a de prácticas:} {\large\profesor}\par\vspace{0.2cm}
+  {\large\bfseries Grupo de teoría:} {\large\grupoteoria}\quad
+  {\large\bfseries Subgrupo de prácticas:} {\large\grupo}
+
+  \vfill
+  {Curso académico \curso\ --- Universidad de Murcia}\par\vspace{0.1cm}
+  {\fecha}
+  \vspace*{-0.5cm}
+\end{titlepage}
+
+% ------------------------- ÍNDICES -----------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ------------------------- CONTENIDO ---------------------------------
+\input{secciones/01_introduccion}
+\input{secciones/03_direccionamiento}
+\input{secciones/04_1_orgA}
+\input{secciones/04_2_orgB}
+\input{secciones/05_interconexion}
+\input{secciones/06_conclusiones}
+% \input{secciones/08_referencias}   % sin citas en el texto: no se incluye
+
+\end{document}

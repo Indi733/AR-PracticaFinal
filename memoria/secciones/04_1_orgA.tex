@@ -1,0 +1,208 @@
+% =====================================================================
+\section{Encaminamiento intra-dominio IPv4}\label{sec:encaminamiento}
+% =====================================================================
+
+En la organización A se ha configurado RIP versión 2 y en la organización B, OSPF. En las dos se han aplicado los mismos tres criterios:
+
+\begin{itemize}
+  \item \textbf{Interfaces pasivas.} Las interfaces LAN que solo tienen hosts se han declarado pasivas con \cmd{passive-interface}. Así el router sigue anunciando esas redes, pero no envía por ellas mensajes RIP ni paquetes \emph{Hello} de OSPF que nadie va a recibir. La LAN B3 no es pasiva, porque RB3 y RB4 tienen que formar adyacencia a través de ella.
+  \item \textbf{Ruta por defecto de los hosts.} Cada host tiene como puerta de enlace predeterminada la dirección de su router de acceso, que es la primera dirección útil de su LAN.
+  \item \textbf{Tablas de rutas completas.} Una vez que el protocolo converge, cada router tiene una ruta hacia todas las subredes de su organización. En las tablas de rutas que acompañan a las cuestiones se puede comprobar.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Organización A}\label{sec:orgA}
+% ---------------------------------------------------------------------
+
+\subsubsection{Configuración de RIP}\label{sec:conf-rip}
+
+\paragraph{Interfaces.} En cada router se asignan las direcciones de la Tabla~\ref{tab:dir-a} y se activan las interfaces. La \fig{conf-ra1} muestra, como ejemplo, la configuración de la interfaz Serial2/0 de RA1; el resto de interfaces se configuran igual, cada una con su dirección.
+
+\config{ra1_interfaz_ejemplo}{Configuración de la interfaz Serial2/0 de RA1}{fig:conf-ra1}
+
+\paragraph{Protocolo RIP.} La \fig{conf-rip} muestra, como ejemplo, la configuración de RIP en RA1. Los demás routers se configuran de la misma forma; la única diferencia es que \cmd{passive-interface} solo se aplica en los que tienen una LAN de hosts (RA1, RA5 y RA6).
+
+\config{ra1_rip_ejemplo}{Configuración de RIP en RA1}{fig:conf-rip}
+
+Cada comando tiene el siguiente propósito:
+
+\begin{itemize}
+  \item \cmd{router rip}: arranca el proceso RIP y entra en su modo de configuración.
+  \item \cmd{version 2}: RIPv2 admite VLSM, ya que incluye la máscara de cada subred en sus vectores de distancias.
+  \item \cmd{network 172.81.0.0}: activa el protocolo en todas las interfaces con una dirección de 172.81.0.0/16 y anuncia sus subredes. Todo el direccionamiento de la organización A está dentro de esa red.
+  \item \cmd{no auto-summary}: desactiva el resumen automático. Con él, cada subred se anuncia por separado con su máscara.
+  \item \cmd{passive-interface}: solo es necesario en las interfaces que van hacia una LAN de hosts. Las declaramos pasivas porque no queremos enviar tráfico RIP hacia ellas.
+\end{itemize}
+
+\paragraph{Hosts.} Cada host tiene una dirección de su LAN y, como puerta de enlace predeterminada, la interfaz de su router de acceso, tal como recoge la Tabla~\ref{tab:hosts-a}.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Host} & \textbf{Dirección IP} & \textbf{Máscara} & \textbf{Puerta de enlace} \\
+    \midrule
+    HA1 & 172.81.48.2   & 255.255.254.0   & 172.81.48.1 (RA1) \\
+    HA5 & 172.81.50.2   & 255.255.255.128 & 172.81.50.1 (RA5) \\
+    HA6 & 172.81.50.130 & 255.255.255.224 & 172.81.50.129 (RA6) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Configuración IP de los hosts de la organización A}
+  \label{tab:hosts-a}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsubsection{Cuestión 1: tabla de rutas de RA4 y camino óptimo hacia RA2}\label{sec:a1}
+
+\begin{enunciado}
+Muestre las tablas de rutas del Router A4 y comente los aspectos más relevantes. ¿Cuál es el camino óptimo para alcanzar la interfaz de RA2 que conecta con la Organización B (P2P A-B)? ¿Por qué? ¿Cuántas alternativas hay para alcanzarlo según la tabla de rutas? ¿Cuáles son y por qué?
+\end{enunciado}
+
+La \fig{c1_ra4_tabla_rutas} muestra la tabla de rutas de RA4, obtenida con \cmd{show ip route} una vez convergida la red.
+
+\sal{orgA}{c1_ra4_tabla_rutas}{Tabla de rutas de RA4}
+
+Los aspectos más relevantes son los siguientes:
+
+\begin{itemize}
+  \item \textbf{La tabla está completa.} Aparecen las 12 subredes de la organización A. Se conserva la máscara de cada subred porque RIPv2 la envía en cada anuncio y \cmd{auto-summary} está desactivado.
+  \item \textbf{Redes conectadas.} Son las cuatro redes de los enlaces serie, que aparecen con la etiqueta \texttt{C}.
+  \item \textbf{Rutas aprendidas por RIP.} Son las otras ocho, con la etiqueta \texttt{R}. En cada una, el par \cmd{[120/x]} indica la distancia administrativa de RIP (120) y la métrica, que en RIP es el número de saltos hasta la red. También aparecen el siguiente salto, la interfaz de salida y el tiempo transcurrido desde la última actualización recibida, que se renueva cada 30 segundos.
+  \item \textbf{Rutas con varios caminos.} Las redes 172.81.50.176/30 y 172.81.50.192/30 tienen varias entradas con la misma métrica. Cuando varios vecinos anuncian una red con la misma métrica, se guardan todas esas rutas. Como no hay balanceo de carga, el router no va turnando el tráfico entre ellas: elige una y envía siempre por ella.
+\end{itemize}
+
+Según la tabla, RA4 alcanza RA2 con métrica 2 por tres caminos distintos, todos ellos óptimos:
+
+\begin{enumerate}
+  \item RA4 $\rightarrow$ RA6 $\rightarrow$ RA2, saliendo por Serial7/0 (siguiente salto 172.81.50.174).
+  \item RA4 $\rightarrow$ RA1 $\rightarrow$ RA2, saliendo por Serial3/0 (siguiente salto 172.81.50.165).
+  \item RA4 $\rightarrow$ RA3 $\rightarrow$ RA2, saliendo por Serial6/0 (siguiente salto 172.81.50.169).
+\end{enumerate}
+
+No hay un único camino óptimo porque RIP solo cuenta saltos. Al empatar, RA4 instala las tres rutas.
+
+Por tanto, la tabla de rutas ofrece tres alternativas, que son los tres caminos anteriores. Físicamente existen caminos más largos, como RA4 $\rightarrow$ RA1 $\rightarrow$ RA3 $\rightarrow$ RA2, pero no aparecen en la tabla porque RIP solo guarda las rutas de menor métrica. Un camino más largo solo se usaría si fallasen los tres anteriores.
+
+% ---------------------------------------------------------------------
+\subsubsection{Cuestión 2: funcionamiento de \emph{split horizon}}\label{sec:a2}
+
+\begin{enunciado}
+Utilizando información de las tablas de rutas y capturas del tráfico RIP en la red (PDUs de Cisco Packet Tracer y/o salida de debug de los routers Cisco), explique el funcionamiento de split horizon sobre algún enlace de la red.
+\end{enunciado}
+
+\emph{Split horizon} es una técnica de los protocolos de vector de distancias por la que un router no anuncia una ruta por la interfaz por la que la ha aprendido, es decir, no se la devuelve al vecino que usa como siguiente salto hacia esa red. Así se evita que dos routers vecinos se envíen mutuamente una ruta que ya no existe, que es la causa de los bucles entre vecinos y del problema de la cuenta a infinito.
+
+Para comprobarlo se ha observado el enlace entre RA1 y RA4 activando \cmd{debug ip rip} en los dos routers. La \fig{c2_ra4_rip_desde_ra1} muestra la actualización que RA4 recibe de RA1 y la \fig{c2_ra1_rip_desde_ra4}, la que RA1 recibe de RA4.
+
+\sal{orgA}{c2_ra4_rip_desde_ra1}{Actualización RIP que RA4 recibe de RA1 (\texttt{debug ip rip} en RA4)}
+
+\sal{orgA}{c2_ra1_rip_desde_ra4}{Actualización RIP que RA1 recibe de RA4 (\texttt{debug ip rip} en RA1)}
+
+Si se comparan con la tabla de rutas de RA4 (\fig{c1_ra4_tabla_rutas}):
+
+\begin{itemize}
+  \item \textbf{RA4 hacia RA1} (\fig{c2_ra1_rip_desde_ra4}). RA4 anuncia la LAN A5, la LAN A6, sus redes conectadas y las redes que alcanza por RA3 y RA6. En cambio, no anuncia la LAN A1 ni las redes .176/30, .180/30 y .192/30, porque en su tabla todas tienen a RA1 entre sus siguientes saltos. Tampoco se anuncia la red del propio enlace, que RA1 ya tiene como conectada.
+  \item \textbf{RA1 hacia RA4} (\fig{c2_ra4_rip_desde_ra1}). RA1 anuncia la LAN A1, sus enlaces con RA3 y RA2 y las redes que alcanza a través de ellos, pero no anuncia ninguna de las redes que ha aprendido de RA4. Por ejemplo, RA4 le anuncia la LAN A5 con métrica 2 y RA1 no se la devuelve. Lo mismo ocurre con la LAN A6 y otros enlaces.
+\end{itemize}
+
+Si no existiera \emph{split horizon} y cayera la LAN A5, RA1 podría seguir anunciando a RA4 la LAN A5 con métrica 2. RA4 creería entonces que puede llegar a ella a través de RA1, y los dos routers se reenviarían los paquetes en bucle mientras la métrica crece de uno en uno hasta llegar a 16 (cuenta a infinito). Con \emph{split horizon}, RA1 nunca anuncia esa red a RA4, así que RA4 no puede aprender de RA1 un camino falso hacia ella.
+
+% ---------------------------------------------------------------------
+\subsubsection{Cuestión 3: \texttt{tracert} de HA5 a la interfaz P2P A-B de RA2}\label{sec:a3}
+
+\begin{enunciado}
+Empleando el comando tracert, muestre la ruta que sigue el tráfico desde el Host A5 hasta la interfaz de R A2 que conecta con la Organización B (P2P A-B).
+\end{enunciado}
+
+La \fig{c3_ha5_tracert_ra2} muestra el resultado de \cmd{tracert 172.81.50.193} desde HA5.
+
+\sal{orgA}{c3_ha5_tracert_ra2}{\texttt{tracert} de HA5 a la interfaz Serial7/0 de RA2}
+
+Cada línea corresponde a un salto y muestra la dirección de la interfaz por la que el paquete entra en cada router:
+
+\begin{enumerate}
+  \item 172.81.50.1: RA5, la puerta de enlace de HA5.
+  \item 172.81.50.161: RA4, por su interfaz del enlace con RA5.
+  \item 172.81.50.165: RA1, por su interfaz del enlace con RA4.
+  \item 172.81.50.193: RA2, que es el propio destino.
+\end{enumerate}
+
+En esta captura, RA4 envía el tráfico por RA1, una de sus tres rutas de igual métrica. Los tres caminos tienen el mismo coste (cuatro saltos desde HA5), así que el elegido es tan óptimo como los otros dos, y si fallara el enlace con RA1 el tráfico pasaría a uno de los otros dos sin cambiar de coste, como se ve en la Cuestión~4.
+
+\clearpage
+% ---------------------------------------------------------------------
+\subsubsection{Cuestión 4: convergencia de RIP al caer el enlace RA4--RA1}\label{sec:a4}
+
+\begin{enunciado}
+Con la simulación en marcha, desactive en R A4 la interfaz de salida de la ruta óptima hacia R A2. Utilizando información de las tablas de rutas y capturas del tráfico RIP en la red (PDUs de Cisco Packet Tracer y/o salida de debug de los routers Cisco), explique en detalle cómo RIP converge a una nueva solución para alcanzar R A2. Céntrese únicamente en los routers R A4 y R A2.
+\end{enunciado}
+
+Con \cmd{debug ip rip} activo en RA4 y en RA2, se ha desactivado con \cmd{shutdown} la interfaz de RA4 hacia RA1, que es por la que salía el \cmd{tracert} de la Cuestión~3. La interfaz pasa a \texttt{down} (\fig{c4_ra4_shutdown_s30}).
+
+\sal{orgA}{c4_ra4_shutdown_s30}{Desactivación de la interfaz de RA4 hacia RA1 con \texttt{debug ip rip} activo}
+
+\paragraph{Qué debería ocurrir.} Al caer el enlace, RA4 y RA1 borran las rutas que pasaban por él y avisan a sus vecinos con actualizaciones, en las que anuncian con métrica 16 lo que han dejado de alcanzar. Hacia RA2, RA4 conserva dos de sus tres caminos (por RA3 y por RA6), así que no pierde la conectividad. Lo que sí pierde son las redes que alcanzaba por RA1, como la LAN A1, que tendrá que volver a aprender de sus vecinos. RA2 solo pierde el camino por RA1 hacia las redes de RA4.
+
+\paragraph{Mensajes en RA4.}
+
+\begin{enumerate}
+  \item \textbf{RA3 y RA6 avisan} (\fig{c4_ra4_rip_recibido_inicial}). RA3 envía una actualización que solo contiene la red del enlace caído (.164/30) con métrica 16. RA6 envía su vector, con la LAN A1 a 3 saltos. RA4 se había quedado sin ruta hacia la LAN A1, así que acepta esta.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4_ra4_rip_recibido_inicial.txt}{RA4 recibe las primeras actualizaciones de RA3 y RA6}{fig:c4_ra4_rip_recibido_inicial}
+
+\begin{enumerate}[resume]
+  \item \textbf{RA4 anuncia la ruta provisional} (\fig{c4_ra4_rip_enviado_transitorio}). A RA3 le anuncia la LAN A1 con métrica 4. A RA6 no se la anuncia, porque la ha aprendido de él (\emph{split horizon}).
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra4_enviado_transitorio.txt}{Primer vector que envía RA4 hacia RA6 y RA3}{fig:c4_ra4_rip_enviado_transitorio}
+
+\begin{enumerate}[resume]
+  \item \textbf{RA3 envía su vector completo} (\fig{c4_ra4_rip_recibido_final}). Anuncia la LAN A1 a 2 saltos, mejor que los 3 de RA6, así que RA4 pasa a llegar a ella por RA3. También anuncia la red de RA2 (.192/30) a 2 saltos, uno de los dos caminos que le quedan a RA4.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra4_recibido_ra3.txt}{Vector completo que RA4 recibe de RA3}{fig:c4_ra4_rip_recibido_final}
+
+\begin{enumerate}[resume]
+  \item \textbf{RA4 anuncia la ruta definitiva} (\fig{c4_ra4_rip_enviado_final}). La LAN A1 pasa a métrica 3 y ahora se anuncia a RA6 y no a RA3, porque el siguiente salto es RA3. RA4 ha convergido.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra4_enviado_final.txt}{Vector que envía RA4 hacia RA6 y RA3 una vez convergido}{fig:c4_ra4_rip_enviado_final}
+
+\paragraph{Mensajes en RA2.}
+
+\begin{enumerate}
+  \item \textbf{RA1, RA6 y RA3 avisan} (\fig{c4_ra2_rip_recibido_inicial}). RA1 anuncia con métrica 16 todo lo que alcanzaba por RA4: la LAN A5, la LAN A6 y los enlaces de RA4. RA6 y RA3 solo anuncian con métrica 16 la red del enlace caído. RA2 conserva los caminos por RA3 y RA6 hacia las redes de RA4, con la misma métrica, y solo pierde la red del enlace caído.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra2_recibido_inicial.txt}{Actualizaciones que recibe RA2 tras la caída}{fig:c4_ra2_rip_recibido_inicial}
+
+\begin{enumerate}[resume]
+  \item \textbf{RA2 propaga el cambio} (\fig{c4_ra2_rip_enviado}). A RA6 le anuncia la red del enlace caído con métrica 16. A RA1 no, porque la aprendió de él; en cambio, ahora sí le anuncia las redes de RA4 (por ejemplo, la LAN A5 con métrica 4), porque ya no las alcanza por RA1.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra2_enviado.txt}{Vector que envía RA2 hacia RA6 y RA1 tras la caída}{fig:c4_ra2_rip_enviado}
+
+\begin{enumerate}[resume]
+  \item \textbf{RA1 vuelve a anunciar las redes de RA4} (\fig{c4_ra2_rip_recibido_final}). Ahora las alcanza por RA3, con un salto más: la LAN A5 llega a 4 saltos, peor que los 3 que tiene RA2 por RA3 y RA6. RA2 no cambia nada y ha convergido.
+\end{enumerate}
+
+\salidacisco{salidas/orgA/c4x_ra2_recibido_ra1.txt}{Vector que RA2 recibe de RA1 una vez convergido}{fig:c4_ra2_rip_recibido_final}
+
+% ---------------------------------------------------------------------
+\subsubsection{Cuestión 5: \emph{triggered updates} y \emph{poison reverse}}\label{sec:a5}
+
+\begin{enunciado}
+Indique, en caso de que aplique, el funcionamiento sobre este escenario y el uso de las técnicas triggered updates y poison reverse.
+\end{enunciado}
+
+Las dos técnicas se aplican en este escenario, y las capturas de la Cuestión~4 permiten ver cómo funcionan.
+
+\paragraph{\emph{Triggered updates}.} Con esta técnica, un router envía una actualización en cuanto cambia alguna de sus rutas, sin esperar al siguiente envío periódico, que en RIP se hace cada 30 segundos. Una actualización periódica contiene todo el vector de distancias (aplicando \emph{split horizon}), mientras que una \emph{triggered update} solo contiene las rutas que han cambiado. En las capturas se distinguen bien:
+
+\begin{itemize}
+  \item En la \fig{c4_ra4_rip_recibido_inicial}, la actualización de RA3 solo contiene la red 172.81.50.164/30. En cambio, la que envía poco después ese mismo router (\fig{c4_ra4_rip_recibido_final}) contiene todo su vector. La primera es, por tanto, una \emph{triggered update} provocada por la caída del enlace.
+  \item En la \fig{c4_ra2_rip_recibido_inicial}, RA3 y RA6 vuelven a enviar solo la red caída, y RA1 solo las seis rutas que ha perdido.
+\end{itemize}
+
+\paragraph{\emph{Poison reverse}.} Esta técnica consiste en el marcado de las rutas no alcanzables con coste infinito, que en RIP es una métrica de 16. En el escenario se aplica en cuanto cae el enlace: RA3, RA6 y RA2 anuncian la red 172.81.50.164/30 con métrica 16 (\fig{c4_ra4_rip_recibido_inicial}, \fig{c4_ra2_rip_recibido_inicial} y \fig{c4_ra2_rip_enviado}), y RA1 anuncia con métrica 16 todas las redes que alcanzaba a través de RA4. Gracias a ello, los demás routers eliminan esas rutas de inmediato, en lugar de esperar 180 segundos a que caduquen por no recibir actualizaciones. Si se limitasen a dejar de anunciarlas, podrían producirse cuentas a infinito.

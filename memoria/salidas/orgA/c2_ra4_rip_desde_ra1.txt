@@ -1,0 +1,7 @@
+RA4#RIP: received v2 update from 172.81.50.165 on Serial3/0
+      172.81.48.0/23 via 0.0.0.0 in 1 hops
+      172.81.50.176/30 via 0.0.0.0 in 1 hops
+      172.81.50.180/30 via 0.0.0.0 in 1 hops
+      172.81.50.184/30 via 0.0.0.0 in 2 hops
+      172.81.50.188/30 via 0.0.0.0 in 2 hops
+      172.81.50.192/30 via 0.0.0.0 in 2 hops
