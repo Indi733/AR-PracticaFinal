@@ -110,17 +110,18 @@ En el sentido contrario, RB6 está en el área 3, que es \emph{stub}, así que n
 Tras la redistribución consulte las tablas de rutas de los routers del Área 2 para demostrar que se trata de una totally stub área. ¿Qué sucede con la tabla de rutas? ¿Por qué?
 \end{enunciado}
 
-El área 2 la forman RB3, que es el ABR, y RB4. En la tabla de RB4 (\fig{c3_rb4_tabla_rutas}) solo aparecen sus dos redes conectadas (la LAN B3 y la LAN B4) y la ruta por defecto \texttt{O*IA 0.0.0.0/0} hacia RB3 (173.81.16.65), con coste 2. No hay ninguna ruta O IA ni ninguna ruta O E2 de la organización A. La tabla es idéntica a la de antes de la interconexión (\fig{c7_rb4_tabla_rutas}): la redistribución no le afecta en absoluto. RB3, en cambio, tiene la tabla completa (\fig{c3_rb3_tabla_rutas}). Además de las redes de la organización B (las de las áreas 0, 2 y 3 como O o conectadas, y la LAN B2 como O IA), tiene las doce subredes de la organización A como O E2, con coste 20 y siguiente salto RB1 (173.81.17.5). Las recibe porque también pertenece al área 0, donde RB1 inunda sus LSA de tipo 5, pero no las propaga hacia el área 2.
+El área 2 la forman RB3, que es el ABR, y RB4. En la tabla de RB4 (\fig{c3_rb4_tabla_rutas}) solo aparecen sus dos redes conectadas (la LAN B3 y la LAN B4) y la ruta por defecto \texttt{O*IA 0.0.0.0/0} hacia RB3. No hay ninguna ruta O IA ni ninguna ruta O E2 de la organización A. La tabla es idéntica a la de antes de la interconexión, así que la redistribución no afecta al área 2. RB3, en cambio, tiene la tabla completa (\fig{c3_rb3_tabla_rutas}). Además de las redes de la organización B, tiene las doce subredes de la organización A como O E2, con coste 20 y siguiente salto RB1 (173.81.17.5). Las recibe porque también pertenece al área 0, donde RB1 inunda sus LSA de tipo 5, pero no las propaga hacia el área 2.
 
 \salopc{interconexion}{c3_rb4_tabla_rutas}{Tabla de rutas de RB4 tras la redistribución}
 
 \salopc{interconexion}{c3_rb3_tabla_rutas}{Tabla de rutas de RB3 tras la redistribución}
 
-Esto se debe a la configuración del área como \emph{totally stub}: \cmd{area 2 stub no-summary} en RB3 y \cmd{area 2 stub} en RB4. Como en cualquier área \emph{stub}, el ABR no deja entrar los LSA de tipo 5 (las rutas externas que genera RB1 al redistribuir) ni los de tipo 4 (los que indican cómo llegar al ASBR). Con \cmd{no-summary} además bloquea los LSA de tipo 3 de las demás áreas e inyecta en su lugar un único LSA de tipo 3 con la ruta por defecto. Por eso en la tabla de RB4 solo quedan las redes locales y la ruta 0.0.0.0/0.
+Esto se debe a la configuración del área como \emph{totally stub}. Como en cualquier área \emph{stub}, el ABR no deja entrar los LSA de tipo 5 ni los de tipo 4. Con \cmd{no-summary}, además, bloquea los LSA de tipo 3 de las demás áreas e inyecta en su lugar un único LSA de tipo 3 con la ruta por defecto. Por eso en la tabla de RB4 solo quedan las redes locales y la ruta 0.0.0.0/0.
 
-La conectividad no se pierde, porque el área tiene una única salida, RB3: RB4 envía a RB3 todo el tráfico hacia destinos que no conoce, y RB3 tiene la tabla completa. Lo que se gana es que RB4 tiene una tabla de rutas y una base de datos de LSA mínimas, y que los cambios fuera del área, como que la organización A anuncie una red nueva, no le obligan a recalcular nada.
+Así, RB4 tiene una tabla de rutas mucho más simple, pero sigue sabiendo llegar a cualquier destino, con la ruta por defecto envía a RB3 todo lo que no conoce, y RB3, que tiene la tabla completa, sabe cómo llegar.
 
 % ---------------------------------------------------------------------
+\clearpage
 \subsection{Cuestión 4: el área 3 tras la redistribución}\label{sec:i4}
 
 \begin{enunciado}
@@ -131,8 +132,8 @@ En las tablas de RB5 (\fig{c4_rb5_tabla_rutas}) y RB6 (\fig{c4_rb6_tabla_rutas})
 
 \begin{itemize}
   \item \textbf{O:} las redes del propio área 3 que no están conectadas al router, como la LAN del otro router (173.81.16.128/27 en RB6 y 173.81.16.160/27 en RB5).
-  \item \textbf{O IA:} las redes de las áreas 0, 1 y 2, que RB3 anuncia con LSA de tipo 3, incluido el agregado 173.81.16.64/26 del área 2 y los tres enlaces del área 0.
-  \item \textbf{O*IA 0.0.0.0/0:} la ruta por defecto que inyecta RB3. En RB6 apunta directamente a RB3 (173.81.16.197), con coste 65. En RB5 apunta a RB6 (173.81.16.201), con coste 129, porque desde la Cuestión~8 de la Sección~\ref{sec:orgB} el enlace directo RB3-RB5 tiene coste 200 y es más barato llegar a RB3 a través de RB6 (64 + 64 + 1).
+  \item \textbf{O IA:} las redes de las áreas 0, 1 y 2, que anuncia RB3 con LSA de tipo 3. Entre ellas están el agregado del área 2 (173.81.16.64/26) y los tres enlaces del área 0.
+  \item \textbf{O*IA 0.0.0.0/0:} la ruta por defecto que inyecta RB3.
 \end{itemize}
 
 Ninguna de las dos tablas tiene rutas O E2, y no ha cambiado nada respecto a antes de la interconexión.
@@ -141,13 +142,11 @@ Ninguna de las dos tablas tiene rutas O E2, y no ha cambiado nada respecto a ant
 
 \salopc{interconexion}{c4_rb6_tabla_rutas}{Tabla de rutas de RB6 tras la redistribución}
 
-Esto demuestra que el área 3 es \emph{stub}: RB3 filtra los LSA de tipo 4 y 5, por lo que las rutas externas no entran en el área, y a cambio inyecta la ruta por defecto. La diferencia con el área 2 es que aquí siguen entrando los LSA de tipo 3, porque en RB3 está configurado \cmd{area 3 stub} sin la opción \cmd{no-summary}; por eso se mantienen las rutas O IA. Como se vio en la Cuestión~5 de la Sección~\ref{sec:orgB}, los tres routers del área (RB3, RB5 y RB6) tienen que tener el área configurada como \emph{stub}, porque el indicador correspondiente de los paquetes \emph{Hello} debe coincidir para que se forme la adyacencia.
+Esto demuestra que el área 3 es \emph{stub}. RB3 filtra los LSA de tipo 4 y 5, así que las rutas externas no entran en el área, y a cambio inyecta la ruta por defecto. La diferencia con el área 2 es que aquí sí entran los LSA de tipo 3, porque en RB3 está configurado \cmd{area 3 stub} sin la opción \cmd{no-summary}, y por eso se mantienen las rutas O IA.
 
-\paragraph{Si el área 3 no fuera \emph{stub}.} Para comprobarlo se ha eliminado temporalmente la configuración \cmd{area 3 stub} con \cmd{no area 3 stub} en RB3, RB5 y RB6. La \fig{c4_rb5_tabla_rutas_sin_stub} muestra la tabla de RB5 resultante.
+\paragraph{Si el área 3 no fuera \emph{stub}.} En ese caso, RB3 dejaría pasar al área 3 los LSA de tipo 5 que genera RB1 al redistribuir, y generaría LSA de tipo 4 para indicar a RB5 y RB6 cómo llegar a RB1, que es el ASBR. Así, en las tablas de RB5 y RB6 aparecerían las doce subredes de la organización A como rutas O E2, todas con coste 20, porque en las rutas E2 se usa el coste que asigna el ASBR y no se le suma el coste interno hasta él. Además, desaparecería la ruta por defecto, porque RB3 solo la inyecta en las áreas \emph{stub}. Las rutas O y O IA seguirían igual.
 
-\salopc{interconexion}{c4_rb5_tabla_rutas_sin_stub}{Tabla de rutas de RB5 con el área 3 sin configurar como \emph{stub}}
-
-Ahora RB3 deja pasar al área los LSA de tipo 5 que genera RB1 y genera LSA de tipo 4 que indican cómo llegar a RB1 como ASBR. En la tabla de RB5 aparecen doce rutas O E2 nuevas, una por cada subred de la organización A, incluido el enlace P2P A-B (172.81.50.192/30), que RB1 redistribuye porque está incluido en su comando \cmd{network} de RIP. Todas tienen coste 20, aunque RB5 está a varios saltos de RB1: en las rutas E2 el coste es el que asigna el ASBR y no se le suma el coste interno hasta él. Además, desaparece la ruta por defecto (\texttt{Gateway of last resort is not set}), porque RB3 solo la inyecta en las áreas \emph{stub}. El resto de la tabla, las rutas O y O IA, no cambia. La conectividad sería la misma, pero las tablas de rutas y las bases de datos de LSA serían más grandes, y cualquier cambio en la organización A provocaría la inundación de LSA y un nuevo cálculo del árbol de caminos más cortos también dentro del área 3. Además, conocer esas rutas no aporta nada, porque todo el tráfico hacia la organización A sale igualmente por RB3, la única salida del área.
+La conectividad sería la misma, porque todo el tráfico hacia la organización A sale igualmente por RB3, que es la única salida del área. Lo que cambiaría es que las tablas de rutas y las bases de datos de LSA de RB5 y RB6 serían más grandes, y cualquier cambio en la organización A obligaría a inundar LSA.
 
 % ---------------------------------------------------------------------
 \subsection{Cuestión 5: tipos de LSA}\label{sec:i5}
