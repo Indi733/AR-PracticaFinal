@@ -1,8 +1,8 @@
 % =====================================================================
 %  Memoria de la práctica final de Arquitectura de Redes (curso 2026/2027)
 %
-%  Compilar desde esta carpeta (memoria/):
-%     python compilar.py
+%  Compilar desde la raíz del repo:
+%     python memoria/scripts/compilar.py
 %  Genera el PDF con el nombre que pide la guía de estilo (empieza por el DNI)
 %  y borra todos los ficheros auxiliares de LaTeX.
 %
@@ -10,9 +10,10 @@
 %     memoria.tex            preámbulo, portada e índices (este fichero)
 %     datos_portada.tex      nombres, DNI y correos (no se sube a GitHub)
 %     secciones/*.tex        una sección por fichero
-%     salidas/orgA|orgB/     salidas de Packet Tracer, tal cual
+%     salidas/orgA|orgB|interconexion/  salidas de Packet Tracer, tal cual
 %     configuraciones/       fragmentos de configuración de los routers
 %     salidas_cisco.tex      formato de las salidas (\salidacisco)
+%     scripts/               compilar.py y utilidades para las salidas
 %
 %  Formato según la guía de estilo de AR: Times New Roman 12, párrafos
 %  justificados, apartados numerados, portada sin cabecera ni número de página,
@@ -37,7 +38,7 @@
 \usepackage{url}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
 
-\graphicspath{{../img/}{./}}
+\graphicspath{{../diseno/img/}{./}}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.6em}

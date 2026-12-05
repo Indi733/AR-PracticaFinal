@@ -84,28 +84,24 @@ La \fig{c2_ha5_tracert_hb6} muestra el resultado de \cmd{tracert 173.81.16.162} 
 
 El camino es, por tanto, HA5 $\rightarrow$ RA5 $\rightarrow$ RA4 $\rightarrow$ RA1 $\rightarrow$ RA2 $\rightarrow$ RB1 $\rightarrow$ RB3 $\rightarrow$ RB6 $\rightarrow$ HB6.
 
-Cada router responde con un mensaje ICMP \emph{Time Exceeded}, y la dirección que muestra \cmd{tracert} es la de la interfaz por la que el router envía esa respuesta hacia HA5, que no siempre coincide con la interfaz por la que entró el paquete. Es lo que ocurre en el salto 4: el paquete llega a RA2 desde RA1 por la Serial6/0, porque RA1 solo puede alcanzar las redes de B a través de su enlace directo con RA2, pero RA2 tiene tres caminos de igual métrica hacia la LAN A5 y envía la respuesta por la Serial3/0, hacia RA3. Por eso aparece 172.81.50.185 y no 172.81.50.182. En el resto de saltos ambas interfaces coinciden. El asterisco del salto 8 indica que la primera sonda no recibió respuesta a tiempo, normalmente porque RB6 tenía que resolver antes con ARP la dirección MAC de HB6; las otras dos sondas sí llegaron.
+Cada router responde con un mensaje ICMP \emph{Time Exceeded}, y la dirección que muestra \cmd{tracert} es la de la interfaz por la que el router envía esa respuesta hacia HA5. No siempre coincide con la interfaz por la que entró la sonda. En el salto 4, la sonda llega a RA2 desde RA1 por la Serial6/0, cuya dirección es 172.81.50.182. Como RA2 tiene tres caminos de igual métrica hacia la LAN A5, envía la respuesta por la Serial3/0, hacia RA3. Por eso \cmd{tracert} muestra la dirección de esa interfaz, 172.81.50.185, y no la dirección de entrada 172.81.50.182. En el resto de los saltos de esta traza coinciden las interfaces por las que la sonda llega al router y por las que este envía la respuesta.
 
 \salopc{interconexion}{c2_ha5_tracert_hb6}{\texttt{tracert} de HA5 a HB6}
 
 El camino se explica por tramos:
 
 \begin{itemize}
-  \item \textbf{Dentro de la organización A (RIP).} HA5 envía el tráfico a su puerta de enlace, RA5, que solo tiene salida hacia RA4. Todas las redes de B entran en la organización A por RA2, y RA4 llega a RA2 por tres caminos de dos saltos (por RA1, RA3 y RA6), igual que en la Cuestión~1 de la Sección~\ref{sec:orgA}. Por eso, en la tabla de RA4 (\fig{c2_ra4_tabla_rutas}) cada red de B tiene tres entradas con métrica 3 (la 1 con la que la anuncia RB1, más un salto hasta RA1, RA3 o RA6 y otro hasta RA4), una por cada vecino. Al empatar en métrica, RA4 instala las tres y, para este destino, el tráfico sale por la Serial3/0 hacia RA1, igual que en la Cuestión~3 de la Sección~\ref{sec:orgA}. Ese camino es tan corto como los otros dos.
-  \item \textbf{Entre organizaciones.} RA2 reenvía el tráfico por la Serial7/0 hacia RB1, porque RB1 le ha anunciado por RIP la red de HB6.
-  \item \textbf{Dentro de la organización B (OSPF).} HB6 está en la LAN B6 (173.81.16.160/27), que RB1 conoce a través del agregado 173.81.16.128/26 que anuncia RB3. RB1 llega a RB3 por su enlace directo (coste 64), y RB3 llega a la LAN B6 por su enlace directo con RB6 (64) más la interfaz FastEthernet de RB6 (1), es decir, 129 en total. Pasar por RB2 sería más caro, porque llegar a RB3 por ese camino ya cuesta 128.
+  \item \textbf{Dentro de la organización A (RIP).} HA5 envía el tráfico a su puerta de enlace, RA5, que solo tiene salida hacia RA4. Todas las redes de B entran en la organización A por RA2, y RA4 llega a RA2 por tres caminos de dos saltos (por RA1, RA3 y RA6). En esta traza, el tráfico sale hacia RA1. Ese camino es tan corto como los otros dos.
+  \item \textbf{Entre organizaciones.} RA2 reenvía el tráfico hacia RB1, porque RB1 le ha anunciado por RIP la red de HB6.
+  \item \textbf{Dentro de la organización B (OSPF).} HB6 está en la LAN B6 (173.81.16.160/27), que RB1 conoce a través de RB3. RB1 llega a RB3 por su enlace directo, y RB3 llega a la LAN B6 por su enlace directo con RB6, más la interfaz FastEthernet de RB6.
 \end{itemize}
-
-\salopc{interconexion}{c2_ra4_tabla_rutas}{Tabla de rutas de RA4 tras la interconexión}
 
 En el sentido contrario, RB6 está en el área 3, que es \emph{stub}, así que no conoce las redes de la organización A. Envía las respuestas por su ruta por defecto hacia RB3, el ABR, que sí tiene las rutas O E2 hacia la organización A y las reenvía a RB1 por su enlace directo. RB1 las entrega a RA2, y desde ahí RIP las lleva hasta HA5.
 
-\paragraph{Cómo conoce RA3 las redes de la organización B.} RA3 solo ejecuta RIP y no sabe que existe OSPF. Quien traduce entre los dos protocolos es RB1: aprende las rutas de B por OSPF y, con \cmd{redistribute ospf 1 metric 1}, las introduce en su proceso RIP. Desde ese momento se las anuncia a RA2 como si fueran redes propias. RA2 las incorpora a su tabla y las incluye en sus actualizaciones periódicas a RA1, RA3 y RA6, y así llegan a RA3. Para RA3 son rutas RIP normales, con siguiente salto RA2 y métrica 2, y no puede saber que su origen está en OSPF. Esa métrica se comprueba en la tabla de RA4 (\fig{c2_ra4_tabla_rutas}): las rutas hacia B que RA4 recibe de RA3 (siguiente salto 172.81.50.169) tienen métrica 3, es decir, RA3 las anuncia con métrica 2. El tráfico de HA5 no pasa por RA3, pero RA3 conoce igualmente todas las redes de B y las sigue propagando a sus vecinos.
+\paragraph{Cómo conoce RA3 las redes de la organización B.} RA3 solo ejecuta RIP y no sabe que existe OSPF. Quien traduce entre los dos protocolos es RB1. Desde ese momento, RB1 se las anuncia a RA2 como si fueran redes propias. RA2 las incorpora a su tabla y las incluye en sus actualizaciones periódicas a RA1, RA3 y RA6, y así llegan a RA3. Para RA3 son rutas RIP normales, con siguiente salto RA2 y métrica 2, y por lo tanto no puede saber que su origen está en OSPF.
 \IfFileExists{salidas/interconexion/c2_ra3_tabla_rutas.txt}{La \fig{c2_ra3_tabla_rutas} muestra la tabla de RA3.
 
 \sal{interconexion}{c2_ra3_tabla_rutas}{Tabla de rutas de RA3 tras la interconexión}}{}
-
-Esta traducción pierde información, porque el coste de OSPF no se puede expresar en saltos. Por eso RB1 asigna una métrica fija a todas las rutas que inyecta en RIP y, en el sentido contrario, un coste fijo de 20 a todas las que inyecta en OSPF. Esto no causa problemas porque solo hay un punto de interconexión: todas las rutas de una organización entran en la otra por el mismo enlace.
 
 % ---------------------------------------------------------------------
 \subsection{Cuestión 3: el área 2 tras la redistribución}\label{sec:i3}

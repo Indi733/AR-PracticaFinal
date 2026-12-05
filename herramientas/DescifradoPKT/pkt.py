@@ -4,16 +4,16 @@ pkt.py — leer (y, con cuidado, escribir) ficheros .pkt/.pka de Cisco Packet Tr
 Python 3 puro, sin dependencias.
 
 USO DESDE TERMINAL (desde la carpeta del repo):
-    python DescifradoPKT/pkt.py resumen practica_final.pkt           # texto legible: routers, interfaces, IPs, OSPF/RIP, cables, PCs
-    python DescifradoPKT/pkt.py resumen practica_final.pkt --json    # lo mismo en JSON
-    python DescifradoPKT/pkt.py resumen practica_final.pkt --solo RB # solo dispositivos cuyo nombre empiece por RB
-    python DescifradoPKT/pkt.py xml practica_final.pkt -o escenario.xml      # XML completo
-    python DescifradoPKT/pkt.py verificar practica_final.pkt                 # comprueba tag EAX y que la reescritura es idéntica
-    python DescifradoPKT/pkt.py pkt escenario.xml -o nuevo.pkt               # XML -> .pkt (EXPERIMENTAL, ver abajo)
+    python herramientas/DescifradoPKT/pkt.py resumen packet-tracer/practica_final.pkt           # texto legible: routers, interfaces, IPs, OSPF/RIP, cables, PCs
+    python herramientas/DescifradoPKT/pkt.py resumen packet-tracer/practica_final.pkt --json    # lo mismo en JSON
+    python herramientas/DescifradoPKT/pkt.py resumen packet-tracer/practica_final.pkt --solo RB # solo dispositivos cuyo nombre empiece por RB
+    python herramientas/DescifradoPKT/pkt.py xml packet-tracer/practica_final.pkt -o escenario.xml      # XML completo
+    python herramientas/DescifradoPKT/pkt.py verificar packet-tracer/practica_final.pkt                 # comprueba tag EAX y que la reescritura es idéntica
+    python herramientas/DescifradoPKT/pkt.py pkt escenario.xml -o nuevo.pkt               # XML -> .pkt (EXPERIMENTAL, ver abajo)
 
 USO COMO MÓDULO:
-    import sys; sys.path.insert(0, 'DescifradoPKT'); import pkt
-    xml = pkt.leer_xml('practica_final.pkt')      # bytes del XML
+    import sys; sys.path.insert(0, 'herramientas/DescifradoPKT'); import pkt
+    xml = pkt.leer_xml('packet-tracer/practica_final.pkt')      # bytes del XML
     datos = pkt.resumen(xml)                      # dict con devices / links
     pkt.escribir_pkt(xml, 'copia.pkt')            # XML -> .pkt
 

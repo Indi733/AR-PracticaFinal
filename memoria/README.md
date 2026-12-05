@@ -8,9 +8,15 @@ La idea es que **cada salida va en su propio `.txt`** y LaTeX la lee del fichero
 
 ```
 memoria/
+  memoria.tex            documento principal (preámbulo, portada, índices)
+  secciones/             una sección por fichero
   salidas_cisco.tex      formato de las figuras (se incluye en el preámbulo)
-  nueva_salida.py        guarda una salida desde el portapapeles
-  generar_prueba.py      genera un PDF con todas las salidas para revisarlas
+  configuraciones/       fragmentos de configuración de los routers
+  scripts/
+    compilar.py          compila la memoria y deja solo el PDF final
+    nueva_salida.py      guarda una salida desde el portapapeles
+    generar_prueba.py    genera un PDF con todas las salidas para revisarlas
+    generar_borrador_orgB.py  borrador de la Org. B desde borradores/orgB.md
   salidas/
     orgA/                cuestiones de la organización A (RIP)
     orgB/                cuestiones de la organización B (OSPF)
@@ -22,7 +28,7 @@ memoria/
 1. En Packet Tracer, selecciona la salida en la consola del router y **cópiala (Ctrl+C)**. Mejor si coges también la línea del comando (`RA4#show ip route`).
 2. Desde la raíz del repo:
    ```bash
-   python memoria/nueva_salida.py orgA c1_ra4_tabla_rutas
+   python memoria/scripts/nueva_salida.py orgA c1_ra4_tabla_rutas
    ```
    Guarda el portapapeles tal cual en `memoria/salidas/orgA/c1_ra4_tabla_rutas.txt`. Solo quita las líneas vacías o de prompt suelto (`RA4#`) que sobran al principio y al final.
 3. Te imprime la línea para pegar en la memoria:
@@ -52,16 +58,16 @@ Las rutas son relativas a la carpeta `memoria/`. Si el `.tex` principal está en
 ## Revisar cómo quedan
 
 ```bash
-python memoria/generar_prueba.py --pdf
+python memoria/scripts/generar_prueba.py --pdf
 ```
 Genera `memoria/prueba_salidas.pdf` con todas las salidas de las tres carpetas. Si una salida tiene líneas de más de 82 caracteres (sin contar los mensajes de log), el pie lo avisa.
 
 ## Borrador de la organización B
 
 ```bash
-python memoria/generar_borrador_orgB.py
+python memoria/scripts/generar_borrador_orgB.py
 ```
-Convierte `Preguntas_OrgB_OSPF.md` en `memoria/borrador_orgB.pdf`: las respuestas con sus figuras en su sitio, numeradas y con pie, en Times 12 y justificado. Sirve para leerlo como quedaría y pulir la redacción. Lo que se edita es el `.md`; el `.tex` del borrador se regenera entero cada vez. Los pies de las figuras están en el diccionario `PIES` del script.
+Convierte `borradores/orgB.md` en `memoria/borrador_orgB.pdf`: las respuestas con sus figuras en su sitio, numeradas y con pie, en Times 12 y justificado. Sirve para leerlo como quedaría y pulir la redacción. Lo que se edita es el `.md`; el `.tex` del borrador se regenera entero cada vez. Los pies de las figuras están en el diccionario `PIES` del script.
 
 ## Cosas a tener en cuenta
 

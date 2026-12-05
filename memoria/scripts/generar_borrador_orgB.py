@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """
-Convierte Preguntas_OrgB_OSPF.md en un borrador LaTeX (memoria/borrador_orgB.tex) y lo compila,
+Convierte borradores/orgB.md en un borrador LaTeX (memoria/borrador_orgB.tex) y lo compila,
 para leer las respuestas de la organización B como quedarían en la memoria.
 
 Uso (desde la raíz del repo):
-    python memoria/generar_borrador_orgB.py          # genera y compila -> memoria/borrador_orgB.pdf
+    python memoria/scripts/generar_borrador_orgB.py          # genera y compila -> memoria/borrador_orgB.pdf
 
 No es la memoria final: solo sirve para visualizar y pulir la redacción.
 Se regenera entero cada vez, así que lo que se edita es el .md, no el .tex.
 """
 import os, re, sys, subprocess
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-MD = os.path.join(os.path.dirname(AQUI), 'Preguntas_OrgB_OSPF.md')
+AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta memoria/
+MD = os.path.join(os.path.dirname(AQUI), 'borradores', 'orgB.md')
 SAL = 'salidas/orgB'
 
 # Pie de cada figura
@@ -156,7 +156,7 @@ def convertir(md):
     return '\n'.join(cuerpo), faltan
 
 
-PLANTILLA = r'''% GENERADO por memoria/generar_borrador_orgB.py a partir de Preguntas_OrgB_OSPF.md.
+PLANTILLA = r'''% GENERADO por memoria/scripts/generar_borrador_orgB.py a partir de borradores/orgB.md.
 % No editar a mano: se sobrescribe cada vez.
 % Estilo: plantilla habitual del equipo (plantilla_memoria_UMU), adaptada a la guía de
 % estilo de AR: Times New Roman 12, justificado, apartados numerados, número de página e

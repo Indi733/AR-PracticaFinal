@@ -2,8 +2,8 @@
 """
 Compila la memoria y deja solo el PDF final.
 
-Uso (desde la raíz del repo o desde memoria/):
-    python memoria/compilar.py
+Uso (desde la raíz del repo):
+    python memoria/scripts/compilar.py
 
 - Compila memoria.tex con pdflatex (tres pasadas, para el índice y las referencias).
 - El PDF se llama como pide la guía de estilo: empieza por el DNI.
@@ -12,7 +12,7 @@ Uso (desde la raíz del repo o desde memoria/):
 """
 import os, subprocess, sys
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta memoria/
 NOMBRE = '54633901T_48128668H_AR_PracticaFinal'
 AUXILIARES = ('.aux', '.log', '.out', '.toc', '.lof', '.lot', '.fls', '.fdb_latexmk',
               '.synctex.gz', '.bbl', '.blg', '.nav', '.snm', '.xdv')

@@ -6,7 +6,7 @@ tal cual, para meterla en la memoria con \\salidacisco.
 Uso (desde la raíz del repo):
   1. En Packet Tracer, selecciona la salida en la consola del router y cópiala (Ctrl+C).
   2. Ejecuta:
-       python memoria/nueva_salida.py orgA c1_ra4_tabla_rutas
+       python memoria/scripts/nueva_salida.py orgA c1_ra4_tabla_rutas
      (sección: orgA, orgB o interconexion; nombre: cN_<router>_<qué es>)
   3. Te imprime la línea de LaTeX lista para pegar.
 
@@ -23,7 +23,7 @@ Qué hace con el texto:
 """
 import sys, os, re, argparse
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta memoria/
 SECCIONES = ('orgA', 'orgB', 'interconexion')
 PROMPT_SOLO = re.compile(r'^\s*[A-Za-z0-9_-]+(\([a-z-]+\))?[#>]\s*$')
 

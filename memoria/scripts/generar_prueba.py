@@ -4,12 +4,12 @@ Regenera memoria/prueba_salidas.tex con TODAS las salidas de memoria/salidas/,
 para compilarlo y revisar cómo quedan antes de meterlas en la memoria.
 
 Uso (desde la raíz del repo):
-    python memoria/generar_prueba.py            # solo genera el .tex
-    python memoria/generar_prueba.py --pdf      # además lo compila con pdflatex
+    python memoria/scripts/generar_prueba.py            # solo genera el .tex
+    python memoria/scripts/generar_prueba.py --pdf      # además lo compila con pdflatex
 """
 import os, re, sys, glob, subprocess
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # carpeta memoria/
 SECCIONES = [('orgA', 'Organización A (RIP)'), ('orgB', 'Organización B (OSPF)'),
              ('interconexion', 'Interconexión y redistribución')]
 
@@ -21,7 +21,7 @@ def esc(s):
 def main():
     try: sys.stdout.reconfigure(encoding='utf-8')
     except Exception: pass
-    partes = [r'''% GENERADO por memoria/generar_prueba.py: no editar a mano.
+    partes = [r'''% GENERADO por memoria/scripts/generar_prueba.py: no editar a mano.
 % Compila todas las salidas para revisarlas. No es la memoria.
 \documentclass[a4paper,11pt]{article}
 \usepackage[utf8]{inputenc}

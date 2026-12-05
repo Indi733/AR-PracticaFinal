@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Genera un diagrama HTML de la Organización B (OSPF) leyendo directamente practica_final.pkt.
+Genera un diagrama HTML de la Organización B (OSPF) leyendo directamente packet-tracer/practica_final.pkt.
 
 Uso (desde la carpeta del repo):
-    python DescifradoPKT/diagrama_orgB.py                      # lee practica_final.pkt -> DescifradoPKT/diagrama_orgB.html
-    python DescifradoPKT/diagrama_orgB.py otro.pkt salida.html
+    python herramientas/DescifradoPKT/diagrama_orgB.py                      # lee packet-tracer/practica_final.pkt -> herramientas/DescifradoPKT/diagrama_orgB.html
+    python herramientas/DescifradoPKT/diagrama_orgB.py otro.pkt salida.html
 
-El descifrado del .pkt está en DescifradoPKT/pkt.py. Solo lee el .pkt; nunca lo modifica.
+El descifrado del .pkt está en herramientas/DescifradoPKT/pkt.py. Solo lee el .pkt; nunca lo modifica.
 """
 import sys, os, json, ipaddress, datetime
 import xml.etree.ElementTree as ET
 
-# 1) Descifrado: ver DescifradoPKT/pkt.py
+# 1) Descifrado: ver herramientas/DescifradoPKT/pkt.py
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pkt import leer_xml as pkt_a_xml
 
@@ -298,8 +298,8 @@ def construir(xml_bytes, pkt_name):
 def main():
     try: sys.stdout.reconfigure(encoding='utf-8')
     except Exception: pass
-    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    pkt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(base, 'practica_final.pkt')
+    base = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # raíz del repo
+    pkt = sys.argv[1] if len(sys.argv) > 1 else os.path.join(base, 'packet-tracer', 'practica_final.pkt')
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diagrama_orgB.html')
     fragmento = '--fragmento' in sys.argv   # sin <!doctype>, para publicar como Artifact
     xml = pkt_a_xml(open(pkt, 'rb').read())

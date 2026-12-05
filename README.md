@@ -2,15 +2,21 @@
 
 Práctica final de **Arquitectura de Redes** (Grado en Ingeniería Informática, Universidad de Murcia, curso 2026/2027).
 
-El enunciado oficial está incluido en el repositorio: [`AR_PR07_practica-final.pdf`](AR_PR07_practica-final.pdf).
+El enunciado oficial está incluido en el repositorio: [`enunciado/practica-final.pdf`](enunciado/practica-final.pdf).
 
 ## Contenido del repositorio
 
-| Archivo | Descripción |
+| Carpeta | Descripción |
 |---|---|
-| `AR_PR07_practica-final.pdf` | Guion (enunciado) de la práctica final |
-| `practica_final.pkt` | Escenario de simulación de Cisco Packet Tracer |
-| `subneting.pdf` | Borrador del plan de direccionamiento de la Organización A |
+| `enunciado/` | Enunciado de la práctica (PDF y texto), guía de estilo, guiones 1–6 y glosario de comandos |
+| `packet-tracer/` | Escenario de Cisco Packet Tracer (`practica_final.pkt`) y la copia anterior a la interconexión |
+| `diseno/` | Plan de direccionamiento (`subneting.pdf`) e imágenes de las topologías |
+| `herramientas/` | `DescifradoPKT/`: lectura del `.pkt` sin abrir Packet Tracer |
+| `borradores/` | Respuestas en Markdown de cada parte antes de pasarlas a la memoria |
+| `memoria/` | Memoria en LaTeX y el PDF final (`54633901T_48128668H_AR_PracticaFinal.pdf`) |
+| `envio/` | Vacía hasta la entrega: aquí irán solo el PDF final y el `.pkt` final |
+
+Para compilar la memoria: `python memoria/scripts/compilar.py`.
 
 ## Descripción del trabajo
 
@@ -34,11 +40,11 @@ donde `X` es el grupo de teoría (1–3), `Y` la última cifra del DNI del prime
 
 **Topología de la Organización A**
 
-![Topología de la Organización A](img/organizacion-a.png)
+![Topología de la Organización A](diseno/img/organizacion-a.png)
 
 **Topología de la Organización B**
 
-![Topología de la Organización B](img/organizacion-b.png)
+![Topología de la Organización B](diseno/img/organizacion-b.png)
 
 Requisitos: cada subred debe cubrir todos los hosts y routers conectados a ella (la interfaz del router cuenta como host), sin solapamientos.
 
@@ -69,7 +75,7 @@ Tras la convergencia, todas las tablas de rutas deben estar completas y permitir
 
 ### 3. Interconexión y redistribución de rutas (Sección 5)
 
-![Topología final](img/topologia-final.png)
+![Topología final](diseno/img/topologia-final.png)
 
 Se conectan las dos organizaciones con un nuevo enlace **RA2 – RB1**. RB1 actúa como router frontera: ejecuta RIP además de OSPF y **redistribuye rutas** entre ambos protocolos. Cuestiones sobre:
 
