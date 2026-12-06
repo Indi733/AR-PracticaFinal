@@ -6,7 +6,7 @@
 
 En esta práctica se han diseñado, configurado e interconectado las redes de dos organizaciones en Packet Tracer, y se ha comprobado con las salidas de los routers cómo funcionan RIP y OSPF.
 
-En el direccionamiento se ha usado VLSM, pero con un criterio distinto en cada organización. En la organización A se ha buscado desperdiciar el menor número de direcciones posible, ajustando cada subred al número de hosts que necesita. En la organización B, en cambio, lo importante era la agregación, así que se ha reservado un bloque contiguo para cada área. Gracias a esto, los ABR pueden anunciar cada área con una sola ruta y las tablas del resto de routers son más pequeñas.
+En el direccionamiento se ha usado VLSM, pero con un criterio distinto en cada organización. En la organización A se ha buscado desperdiciar el menor número de direcciones posible, ajustando cada subred al número de hosts que necesita. En la organización B, en cambio, lo importante era la agregación, así que se ha reservado un bloque contiguo para cada área. Gracias a esto, los ABR pueden resumir las redes de cada área en menos rutas y las tablas del resto de routers son más pequeñas.
 
 En la organización A se ha visto que RIP elige los caminos solo por número de saltos, así que cuando hay varios caminos con los mismos saltos los usa todos. También se ha visto que, cuando cae un enlace, la información se propaga de vecino en vecino y la red tarda un tiempo en converger, pasando a veces por rutas peores antes de llegar a la buena.
 

@@ -4,7 +4,7 @@
 
 \subsubsection{Configuración de OSPF}\label{sec:conf-ospf}
 
-\paragraph{Interfaces y hosts.} Las interfaces se configuran igual que en la organización A, con las direcciones de la Tabla~\ref{tab:dir-b}. Cada host usa como puerta de enlace la interfaz LAN de su router (Tabla~\ref{tab:hosts-b}).
+\paragraph{Interfaces y hosts.} Las interfaces de los routers se configuran igual que en la organización A, poniendo las direcciones de la Tabla~\ref{tab:dir-b}. Cada host tiene como puerta de enlace la interfaz LAN de su router (Tabla~\ref{tab:hosts-b}).
 
 \begin{table}[H]
   \centering
@@ -22,19 +22,19 @@
   \label{tab:hosts-b}
 \end{table}
 
-\paragraph{Protocolo OSPF.} La \fig{conf-ospf} muestra la configuración básica de OSPF de los seis routers, antes de los cambios que piden las cuestiones.
+\paragraph{Protocolo OSPF.} En la \fig{conf-ospf} se ve la configuración básica de OSPF de los seis routers, antes de hacer los cambios que piden las cuestiones.
 
 \config{orgB_ospf}{Configuración básica de OSPF en los routers de la organización B}{fig:conf-ospf}
 
-Cada comando tiene el siguiente propósito:
+Lo que hace cada comando es lo siguiente:
 
 \begin{itemize}
-  \item \cmd{router ospf 1}: arranca el proceso OSPF. El número 1 es un identificador local del proceso, que no tiene por qué coincidir entre routers.
-  \item \cmd{network <dirección> <wildcard> area <n>}: activa OSPF en las interfaces cuya dirección pertenece al rango indicado y las asigna al área \emph{n}. La \emph{wildcard} es la máscara invertida (por ejemplo, 0.0.0.3 para un /30 y 0.0.0.31 para un /27). Se ha escrito un comando por subred, con su máscara exacta, para que cada interfaz quede en el área que le corresponde según la Tabla~\ref{tab:dir-b}. Esto es importante en RB2 y RB3, que tienen interfaces en varias áreas.
-  \item \cmd{passive-interface}: en las LAN que solo tienen hosts (Fa0/0 de RB2, RB5 y RB6, y Fa1/0 de RB4) no hay ningún router con el que formar una adyacencia, así que no se envían paquetes \emph{Hello} por ellas. Su subred se sigue anunciando dentro del área. La interfaz Fa0/0 de RB3 no es pasiva, porque en la LAN B3 está también RB4 y los dos routers tienen que formar una adyacencia. RB1 no tiene LAN y todos sus enlaces tienen un router vecino.
+  \item \cmd{router ospf 1}: activa OSPF en el router. El 1 es solo un número local para identificar el proceso, así que no hace falta que coincida entre routers.
+  \item \cmd{network <dirección> <wildcard> area <n>}: mete en OSPF las interfaces que caen dentro de ese rango y las asigna al área \emph{n}. La \emph{wildcard} es la máscara al revés (por ejemplo, 0.0.0.3 para un /30 y 0.0.0.31 para un /27). Hemos puesto un comando por cada subred con su máscara exacta para que cada interfaz quede en su área según la Tabla~\ref{tab:dir-b}, algo importante sobre todo en RB2 y RB3 porque tienen interfaces en varias áreas.
+  \item \cmd{passive-interface}: en las LAN donde solo hay hosts (Fa0/0 de RB2, RB5 y RB6, y Fa1/0 de RB4) no hay ningún router vecino, así que con esto se evita mandar paquetes \emph{Hello} por ahí, aunque la subred se sigue anunciando en el área. En cambio, Fa0/0 de RB3 no es pasiva porque en la LAN B3 también está RB4 y tienen que hacerse vecinos. RB1 no tiene ninguna LAN y en todos sus enlaces tiene otro router.
 \end{itemize}
 
-No se ha configurado ningún \emph{router ID} ni ninguna interfaz \emph{loopback}, así que cada router toma como identificador la dirección IP más alta de sus interfaces activas. La Tabla~\ref{tab:routers-b} recoge el identificador y el papel de cada router.
+Como no hemos configurado ningún \emph{router ID} ni interfaces \emph{loopback}, cada router coge como identificador la dirección IP más alta de sus interfaces activas. En la Tabla~\ref{tab:routers-b} se ve el identificador y el tipo de cada router.
 
 \begin{table}[H]
   \centering
@@ -54,7 +54,7 @@ No se ha configurado ningún \emph{router ID} ni ninguna interfaz \emph{loopback
   \label{tab:routers-b}
 \end{table}
 
-\paragraph{Costes.} OSPF elige el camino de menor coste. El coste de un camino es la suma de los costes de las interfaces de salida que atraviesa, y el coste de cada interfaz se calcula por defecto como $10^{8}/\text{ancho de banda (bit/s)}$. En este escenario, una interfaz serie (1544~kbit/s por defecto) tiene coste 64 (\fig{c4_rb1_interfaz_s20}) y una interfaz FastEthernet (100~Mbit/s) tiene coste 1 (\fig{c3_rb3_interfaz_antes}).
+\paragraph{Costes.} OSPF siempre elige el camino con menor coste. El coste total de un camino es la suma de los costes de las interfaces de salida por las que pasa, y el de cada interfaz se calcula por defecto como $10^{8}/\text{ancho de banda (bit/s)}$. En esta red, los enlaces serie (1544~kbit/s por defecto) tienen coste 64 (\fig{c4_rb1_interfaz_s20}) y las interfaces FastEthernet (100~Mbit/s) tienen coste 1 (\fig{c3_rb3_interfaz_antes}).
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 1: \texttt{traceroute} de RB4 a HB2}\label{sec:b1}
@@ -69,7 +69,7 @@ Como podemos ver en la \fig{c1_rb4_traceroute_hb2}, los paquetes que salen de RB
 
 Esto tiene sentido por cómo funcionan las áreas en OSPF. RB4 solo está en el área 2 y HB2 está en la LAN B2, que es del área 1, y para ir de un área a otra hay que pasar siempre por el área 0. RB3 es el ABR que une el área 2 con la 0 y RB2 el que une la 0 con la 1, así que el tráfico tiene que pasar por los dos.
 
-Entre RB3 y RB2 hay dos caminos posibles: el enlace directo o dar la vuelta por RB1. Todos los enlaces del área 0 son serie e iguales, así que el directo, que es un solo enlace, es más barato que pasar por RB1, que son dos. Como OSPF elige siempre el camino de menor coste, va por el directo.
+Entre RB3 y RB2 hay dos caminos posibles: el enlace directo o dar la vuelta por RB1. Todos los enlaces del área 0 son serie (coste 64), así que el directo cuesta 64 (66 en total contando las dos LAN) frente a los 128 de pasar por RB1 (130 en total). Como OSPF elige siempre el camino de menor coste, va por el directo.
 
 % ---------------------------------------------------------------------
 \subsubsection{Cuestión 2: caída del enlace entre RB3 y RB2}\label{sec:b2}
@@ -128,7 +128,7 @@ RB6 es un router interno del área 3, es decir, todas sus interfaces están en e
 
 Primero, las tres redes en las que tiene una interfaz, que aparecen como conectadas (\texttt{C}): la LAN B6 (173.81.16.160/27), el enlace con RB3 (173.81.16.196/30) y el enlace con RB5 (173.81.16.200/30).
 
-Segundo, las otras redes del área 3, que aparecen como \texttt{O}. Para entender sus costes, si se mira el coste de las interfaces con \texttt{show ip ospf interface}, se ve que un enlace serie tiene coste 64 y una interfaz FastEthernet coste 1 (como ya salía en la \fig{c3_rb3_interfaz_antes}), y el coste de una ruta es la suma de los enlaces por los que pasa. Así, la LAN B5 (173.81.16.128/27) tiene coste 65, por RB5: 64 del enlace serie más 1 de la LAN. Y el enlace entre RB3 y RB5 (173.81.16.192/30) aparece con dos caminos a la vez, uno por RB3 y otro por RB5, porque los dos cuestan lo mismo (64 + 64 = 128), así que OSPF usa los dos y reparte el tráfico entre ellos.
+Segundo, las otras redes del área 3, que aparecen como \texttt{O} (en \texttt{[110/coste]}, 110 es la distancia administrativa por defecto de OSPF). Para entender sus costes, si se mira el coste de las interfaces con \texttt{show ip ospf interface}, se ve que un enlace serie tiene coste 64 y una interfaz FastEthernet coste 1 (como ya salía en la \fig{c3_rb3_interfaz_antes}), y el coste de una ruta es la suma de los enlaces por los que pasa. Así, la LAN B5 (173.81.16.128/27) tiene coste 65, por RB5: 64 del enlace serie más 1 de la LAN. Y el enlace entre RB3 y RB5 (173.81.16.192/30) aparece con dos caminos a la vez, uno por RB3 y otro por RB5, porque los dos cuestan lo mismo (64 + 64 = 128), así que OSPF usa los dos y reparte el tráfico entre ellos.
 
 \sal{orgB}{c4_rb1_interfaz_s20}{Estado OSPF de la interfaz Serial2/0 de RB1 (coste de un enlace serie)}
 
@@ -168,7 +168,7 @@ RB4 es un router interno del área 2. En su tabla de rutas se ve que también co
 
 \sal{orgB}{c6_rb4_tabla_rutas}{Tabla de rutas de RB4}
 
-Los costes cuadran con la topología: las redes que están a un enlace serie de RB3 cuestan 65 (1 de la LAN B3 + 64) y las que necesitan dos enlaces serie cuestan 129.
+Los costes cuadran con la topología: los enlaces P2P a un salto serie de RB3 cuestan 65 (1 de la LAN B3 + 64), las LAN que hay detrás cuestan 66 (+1 de su FastEthernet) y los enlaces a dos saltos serie cuestan 129.
 
 El traceroute desde RB4 a la IP de RB5 en la LAN B5, 173.81.16.129, tiene dos saltos: RB3 (173.81.16.65) y RB5, que responde con la IP de su interfaz del enlace con RB3 (173.81.16.194). Así que el camino óptimo es RB4 $\rightarrow$ RB3 $\rightarrow$ RB5, usando el enlace directo entre RB3 y RB5, con coste 1 + 64 + 1 = 66. Dar la vuelta por RB6 costaría 1 + 64 + 64 + 1 = 130.
 
