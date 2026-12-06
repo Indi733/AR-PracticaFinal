@@ -30,11 +30,11 @@ Lo que hace cada comando es lo siguiente:
 
 \begin{itemize}
   \item \cmd{router ospf 1}: activa OSPF en el router. El 1 es solo un número local para identificar el proceso, así que no hace falta que coincida entre routers.
-  \item \cmd{network <dirección> <wildcard> area <n>}: mete en OSPF las interfaces que caen dentro de ese rango y las asigna al área \emph{n}. La \emph{wildcard} es la máscara al revés (por ejemplo, 0.0.0.3 para un /30 y 0.0.0.31 para un /27). Hemos puesto un comando por cada subred con su máscara exacta para que cada interfaz quede en su área según la Tabla~\ref{tab:dir-b}, algo importante sobre todo en RB2 y RB3 porque tienen interfaces en varias áreas.
-  \item \cmd{passive-interface}: en las LAN donde solo hay hosts (Fa0/0 de RB2, RB5 y RB6, y Fa1/0 de RB4) no hay ningún router vecino, así que con esto se evita mandar paquetes \emph{Hello} por ahí, aunque la subred se sigue anunciando en el área. En cambio, Fa0/0 de RB3 no es pasiva porque en la LAN B3 también está RB4 y tienen que hacerse vecinos. RB1 no tiene ninguna LAN y en todos sus enlaces tiene otro router.
+  \item \cmd{network <dirección> <wildcard> area <n>}: activa OSPF en las interfaces cuya dirección pertenece a ese rango y las asigna al área \emph{n}. La \emph{wildcard} es la máscara de subred invertida (por ejemplo, 0.0.0.3 para un /30 y 0.0.0.31 para un /27). Hemos puesto un comando por cada subred con su máscara exacta para que cada interfaz quede en su área según la Tabla~\ref{tab:dir-b}, algo importante sobre todo en RB2 y RB3 porque tienen interfaces en varias áreas.
+  \item \cmd{passive-interface}: en las LAN donde solo hay hosts (Fa0/0 de RB2, RB5 y RB6, y Fa1/0 de RB4) no hay ningún router vecino, así que con esto se evita enviar paquetes \emph{Hello} por ellas, aunque la subred se sigue anunciando en el área. En cambio, Fa0/0 de RB3 no es pasiva porque en la LAN B3 también está RB4 y los dos routers tienen que formar una adyacencia. RB1 no tiene ninguna LAN y en todos sus enlaces tiene otro router.
 \end{itemize}
 
-Como no hemos configurado ningún \emph{router ID} ni interfaces \emph{loopback}, cada router coge como identificador la dirección IP más alta de sus interfaces activas. En la Tabla~\ref{tab:routers-b} se ve el identificador y el tipo de cada router.
+Como no hemos configurado ningún \emph{router ID} ni interfaces \emph{loopback}, cada router coge como identificador la dirección IP más alta de sus interfaces activas. En la Tabla~\ref{tab:routers-b} se recogen el identificador y el tipo de cada router.
 
 \begin{table}[H]
   \centering

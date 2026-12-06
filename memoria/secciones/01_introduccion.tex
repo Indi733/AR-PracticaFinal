@@ -4,9 +4,13 @@
 
 La práctica final de Arquitectura de Redes consiste en diseñar, configurar e interconectar en Cisco Packet Tracer las redes de dos organizaciones. Primero se diseña con VLSM el direccionamiento de ambas; después se configura RIPv2 en la organización A y OSPF con cuatro áreas en la organización B y se estudia su comportamiento; por último, se conectan las dos organizaciones y se redistribuyen las rutas entre ambos protocolos.
 
+Esta memoria justifica las decisiones de diseño que se han tomado, muestra la configuración de los routers y responde de forma razonada a las cuestiones del enunciado. Las salidas que aparecen se han obtenido en Packet Tracer, y el escenario con la configuración final se entrega junto a ella.
+
+El documento se organiza en cinco secciones. En esta primera se describe el escenario y se calculan los rangos de direcciones de cada organización. La Sección~\ref{sec:direccionamiento} recoge el diseño del direccionamiento de las dos organizaciones. La Sección~\ref{sec:encaminamiento} explica la configuración de RIP en la organización A y de OSPF en la organización B, y responde a las cuestiones de cada una. La Sección~\ref{sec:interconexion} trata la interconexión de las dos organizaciones y la redistribución de rutas entre ambos protocolos. Por último, la Sección~\ref{sec:conclusiones} recoge las conclusiones y la valoración personal del trabajo.
+
 \subsection{Descripción del escenario}\label{sec:escenario}
 
-El rango de direcciones de cada organización depende de los datos del equipo. En el guion se define con la siguiente fórmula:
+El rango de direcciones de cada organización depende de los datos del equipo. En el enunciado se define con la siguiente fórmula:
 
 \begin{itemize}
   \item Organización A: \cmd{172.YZ.(16*X).0/22}.
