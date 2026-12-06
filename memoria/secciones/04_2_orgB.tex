@@ -75,7 +75,7 @@ Entre RB3 y RB2 hay dos caminos posibles: el enlace directo o dar la vuelta por 
 \subsubsection{Cuestión 2: caída del enlace entre RB3 y RB2}\label{sec:b2}
 
 \begin{enunciado}
-Deshabilite ahora la interfaz del router R B3 que conecta con el R B2. Espere a que la red converja de nuevo. A continuación, realiza el traceroute de nuevo entre R B4 y H B2 y justifica el camino que ahora siguen los paquetes. Cuando termine este ejercicio, vuelva a activar la interfaz desactivada.
+Deshabilite ahora la interfaz del router R B3 que conecta con el R B2. Espere a que la red converja de nuevo. A continuación, realiza el traceroute de nuevo entre R B4 y H B2 y justifica el camino que ahora siguen los paquetes. Cuando termine este ejercicio, vuelta a activar la interfaz desactivada.
 \end{enunciado}
 
 La interfaz de RB3 que conecta con RB2 es la Serial3/0 (173.81.17.10). Se desactiva con \texttt{shutdown} y en los mensajes se ve que RB3 pierde a RB2 como vecino (mensaje \texttt{FULL to DOWN}). De hecho, en los vecinos OSPF de RB3 ya solo aparecen 4 y RB2 no está.

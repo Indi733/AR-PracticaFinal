@@ -149,29 +149,28 @@ Esto demuestra que el área 3 es \emph{stub}. RB3 filtra los LSA de tipo 4 y 5, 
 La conectividad sería la misma, porque todo el tráfico hacia la organización A sale igualmente por RB3, que es la única salida del área. Lo que cambiaría es que las tablas de rutas y las bases de datos de LSA de RB5 y RB6 serían más grandes, y cualquier cambio en la organización A obligaría a inundar LSA.
 
 % ---------------------------------------------------------------------
+\clearpage
 \subsection{Cuestión 5: tipos de LSA}\label{sec:i5}
 
 \begin{enunciado}
 Utilizando la herramienta Cisco Packet Tracer capture tráfico OSPF para mostrar al menos cuatro tipos de LSAs diferentes que se intercambian los routers del escenario e indique su propósito.
 \end{enunciado}
 
-Para ver qué LSA se intercambian los routers, se ha capturado el tráfico en el modo de simulación de Packet Tracer con el filtro de OSPF. Los paquetes que interesan son los \emph{LS Update}, que son los que transportan los LSA completos. Se han identificado los siguientes tipos:
+Para que los routers vuelvan a intercambiar sus LSA sin cambiar la configuración final, se ha ejecutado \cmd{clear ip ospf process} en RB3 con Packet Tracer en modo simulación y el filtro de OSPF. Este comando borra la base de datos OSPF de RB3, que es el ABR de las áreas 0, 2 y 3. RB3 vuelve a formar las adyacencias con sus vecinos, que le envían de nuevo todos sus LSA, y él vuelve a anunciar los suyos.
+
+Los LSA viajan dentro de los paquetes \emph{LS Update} (tipo 4 de paquete OSPF), y cada router confirma los que recibe con un \emph{LS Acknowledgment} (tipo 5 de paquete OSPF). Este último lleva la cabecera de cada LSA confirmado, con su tipo (\texttt{LSA TYPE}), su identificador (\texttt{LINK STATE ID}) y el router que lo generó (\texttt{ADVERTISING ROUTER}). Packet Tracer muestra el contenido completo de los LSA de tipo 1 dentro del \emph{LS Update}, pero del resto de tipos solo indica cuántos LSA lleva el paquete. Por eso los LSA de tipo 2, 3 y 5 se identifican en el \emph{LS Acknowledgment} que confirma ese \emph{LS Update}. Se han capturado los siguientes tipos:
 
 \begin{itemize}
-  \item \textbf{Tipo 1 (\emph{Router LSA}).} Lo genera cada router en cada una de sus áreas y solo se inunda dentro de esa área. Describe los enlaces del router y su coste, y es la información con la que cada router construye el grafo del área para calcular los caminos más cortos. En la \fig{c5_lsu_tipo1} se ve en un \emph{LS Update} entre RB5 y RB6, en el área 3.
-  \item \textbf{Tipo 2 (\emph{Network LSA}).} Lo genera el DR de cada red multiacceso y enumera los routers conectados a ella, para que el cálculo de caminos la trate como un nodo más del grafo. En la \fig{c5_lsu_tipo2} se ve el de la LAN B3, en el área 2, generado por RB4, que es el DR desde la Cuestión~3 de la Sección~\ref{sec:orgB}.
-  \item \textbf{Tipo 3 (\emph{Summary LSA}).} Lo generan los ABR para anunciar en un área las redes de otra, una por red o por rango agregado, sin dar detalles de su topología. En la \fig{c5_lsu_tipo3} se ve en un \emph{LS Update} de RB3 hacia el área 0, con los agregados 173.81.16.64/26, 173.81.16.128/26 y 173.81.16.192/29.
-  \item \textbf{Tipo 5 (\emph{AS External LSA}).} Lo genera el ASBR, RB1, para anunciar las redes externas al sistema autónomo, en este caso las de la organización A, con su coste externo (20, de tipo E2). Se inunda por todas las áreas que no son \emph{stub}. En la \fig{c5_lsu_tipo5} se ve en un \emph{LS Update} de RB1 hacia RB2 y RB3.
+  \item \textbf{Tipo 1 (\emph{Router LSA}).} Lo genera cada router en cada una de sus áreas y solo se inunda dentro de esa área. Describe los enlaces del router y su coste, y es la información con la que cada router construye el grafo del área para calcular los caminos más cortos. En la \fig{c5_lsu_tipo1} se ve el mensaje OSPF \emph{LS Update} que RB3 envía a RB5, en el área 3, con el LSA de tipo 1 de RB3.
+  \item \textbf{Tipo 2 (\emph{Network LSA}).} Lo genera el DR de cada red multiacceso y enumera los routers conectados a ella. En el escenario solo hay uno, el de la LAN B3, que genera RB4 porque es el \emph{Designated Router}. En la \fig{c5_lsack_area2} RB3 confirma a RB4, en el área 2, la recepción de este LSA. Su \texttt{LINK STATE ID} es 173.81.16.66, la dirección de RB4 en la LAN B3, y lo ha generado RB4 (173.81.16.97).
+  \item \textbf{Tipo 3 (\emph{Summary LSA}).} Lo generan los ABR para anunciar en un área las redes de las demás, una por red o por rango agregado, sin dar detalles de su topología. Como el área 2 es \emph{totally stub}, el único LSA de tipo 3 que RB3 anuncia en ella es la ruta por defecto. Aparece en la misma \fig{c5_lsack_area2}, con \texttt{LINK STATE ID} 0.0.0.0, y lo ha generado RB3 (173.81.17.10).
+  \item \textbf{Tipo 5 (\emph{AS External LSA}).} Lo genera el ASBR, RB1, para anunciar las redes externas al sistema autónomo, en este caso las de la organización A, y se inunda sin cambios por todas las áreas que no son \emph{stub}. En la \fig{c5_tipo5} se ve a la izquierda el \emph{LS Update} que RB3 reenvía a RB2 en el área 0, del que Packet Tracer solo muestra que lleva un LSA, y a la derecha el \emph{LS Acknowledgment} con el que RB2 lo confirma. Su cabecera indica que es un LSA de tipo 5 de la red 172.81.50.168 y que lo ha generado RB1 (173.81.17.5), aunque el paquete lo haya enviado RB3.
 \end{itemize}
 
-\capturaopc{interconexion}{c5_lsu_tipo1}{\emph{LS Update} con un LSA de tipo 1 (\emph{Router}) en el área 3}
+\capturaopc[0.42]{interconexion}{c5_lsu_tipo1}{\emph{LS Update} de RB3 a RB5 con un LSA de tipo 1 (\emph{Router})}
 
-\capturaopc{interconexion}{c5_lsu_tipo2}{\emph{LS Update} con un LSA de tipo 2 (\emph{Network}) de la LAN B3}
+\capturaopc[0.42]{interconexion}{c5_lsack_area2}{\emph{LS Acknowledgment} de RB3 a RB4, en el área 2, con las cabeceras de LSA de tipo 1, 2 (\emph{Network}) y 3 (\emph{Summary})}
 
-\capturaopc{interconexion}{c5_lsu_tipo3}{\emph{LS Update} con LSA de tipo 3 (\emph{Summary}) enviados por RB3 al área 0}
+\capturaopc[0.9]{interconexion}{c5_tipo5}{\emph{LS Update} de RB3 a RB2 (izquierda) y \emph{LS Acknowledgment} de RB2 a RB3 (derecha) con un LSA de tipo 5 (\emph{AS External})}
 
-\capturaopc{interconexion}{c5_lsu_tipo5}{\emph{LS Update} con LSA de tipo 5 (\emph{AS External}) enviados por RB1}
-
-\paragraph{Tipo 4 (\emph{ASBR Summary LSA}).} Lo genera un ABR para indicar, en las áreas que no contienen al ASBR, cómo llegar hasta él, de modo que los routers de esas áreas puedan usar las rutas de tipo 5. RB1 está en el área 0, así que los ABR solo tendrían que enviarlo a las áreas 1, 2 y 3. Con la configuración final no se intercambia ninguno: en el área 1 RB2 no tiene ningún vecino OSPF, porque la LAN B2 es una interfaz pasiva, y las áreas 2 y 3 son \emph{stub}, que filtran los LSA de tipo 4 y 5. Sí aparece con el área 3 sin configurar como \emph{stub} (el experimento de la Cuestión~4): RB3 envía entonces a RB5 y RB6 un LSA de tipo 4 que anuncia a RB1 como ASBR (\fig{c5_lsu_tipo4}).
-
-\capturaopc{interconexion}{c5_lsu_tipo4}{\emph{LS Update} con un LSA de tipo 4 (\emph{ASBR Summary}) con el área 3 sin configurar como \emph{stub}}
+\paragraph{Tipos que no se intercambian.} El LSA de tipo 4 (\emph{ASBR Summary}) lo genera un ABR para indicar a un área que no contiene al ASBR cómo llegar hasta él, de modo que sus routers puedan usar las rutas de tipo 5. En este escenario no se intercambia ninguno. RB1, el ASBR, está en el área 0, así que los routers de esa área llegan a él con su LSA de tipo 1. En el área 1, RB2 no tiene ningún vecino OSPF, porque en la LAN B2 solo hay hosts. Las áreas 2 y 3 son \emph{stub}, así que RB3 no deja entrar en ellas los LSA de tipo 4 ni los de tipo 5. Por el mismo motivo, los LSA de tipo 5 solo se intercambian en el área 0. Tampoco hay LSA de tipo 7 (\emph{NSSA External}), porque no hay ninguna área NSSA. Con la configuración final, los routers se intercambian por tanto LSA de los tipos 1, 2, 3 y 5.

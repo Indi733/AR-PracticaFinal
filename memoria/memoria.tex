@@ -101,10 +101,11 @@
   {\begin{figure}[H]\centering\fbox{\parbox{0.9\linewidth}{\centering\pendiente\\
    Falta guardar \texttt{salidas/#1/\detokenize{#2}.txt}}}\caption{#3}\label{fig:#2}\end{figure}}}
 % Captura de pantalla (PDU de Packet Tracer): salidas/<org>/<nombre>.png
-\newcommand{\capturaopc}[3]{\begin{figure}[H]\centering
-  \IfFileExists{salidas/#1/#2.png}{\includegraphics[width=0.85\linewidth]{salidas/#1/#2.png}}%
+% \capturaopc[ancho]{org}{nombre}{pie}; el ancho es una fracción de \linewidth (0.75 por defecto)
+\newcommand{\capturaopc}[4][0.75]{\begin{figure}[H]\centering
+  \IfFileExists{salidas/#2/#3.png}{\includegraphics[width=#1\linewidth]{salidas/#2/#3.png}}%
   {\fbox{\parbox{0.9\linewidth}{\centering\pendiente\\
-   Falta guardar \texttt{salidas/#1/\detokenize{#2}.png}}}}\caption{#3}\label{fig:#2}\end{figure}}
+   Falta guardar \texttt{salidas/#2/\detokenize{#3}.png}}}}\caption{#4}\label{fig:#3}\end{figure}}
 \newcommand{\cmd}[1]{\texttt{#1}}
 
 % ---------- Bibliografía (estilo APA, autor-año) ----------

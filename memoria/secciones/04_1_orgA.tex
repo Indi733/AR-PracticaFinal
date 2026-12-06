@@ -55,7 +55,7 @@ Cada comando tiene el siguiente propósito:
 \subsubsection{Cuestión 1: tabla de rutas de RA4 y camino óptimo hacia RA2}\label{sec:a1}
 
 \begin{enunciado}
-Muestre las tablas de rutas del Router A4 y comente los aspectos más relevantes. ¿Cuál es el camino óptimo para alcanzar la interfaz de RA2 que conecta con la Organización B (P2P A-B)? ¿Por qué? ¿Cuántas alternativas hay para alcanzarlo según la tabla de rutas? ¿Cuáles son y por qué?
+Muestre las tablas de rutas del Router A4 (en la figura R A4. Por simplificar el enunciado, de aquí en adelante, usaremos ``R'', en lugar de ``Router'') y comente los aspectos más relevantes. ¿Cuál es el camino óptimo para alcanzar la interfaz de R A2 que conecta con la Organización B (P2P A-B)? ¿Por qué? ¿Cuántas alternativas hay para alcanzarlo según la tabla de rutas? ¿Cuáles son y por qué?
 \end{enunciado}
 
 La \fig{c1_ra4_tabla_rutas} muestra la tabla de rutas de RA4, obtenida con \cmd{show ip route} una vez convergida la red.
@@ -111,7 +111,7 @@ Si no existiera \emph{split horizon} y cayera la LAN A5, RA1 podría seguir anun
 \subsubsection{Cuestión 3: \texttt{tracert} de HA5 a la interfaz P2P A-B de RA2}\label{sec:a3}
 
 \begin{enunciado}
-Empleando el comando tracert, muestre la ruta que sigue el tráfico desde el Host A5 hasta la interfaz de R A2 que conecta con la Organización B (P2P A-B).
+Empleando el comando tracert, muestre la ruta que sigue el tráfico desde el Host A5 (en la figura aparece como H A5, de aquí en adelante, por simplificar, en lugar de ``Host'' utilizaremos ``H'') hasta la interfaz de R A2 que conecta con la Organización B (P2P A-B).
 \end{enunciado}
 
 La \fig{c3_ha5_tracert_ra2} muestra el resultado de \cmd{tracert 172.81.50.193} desde HA5.
